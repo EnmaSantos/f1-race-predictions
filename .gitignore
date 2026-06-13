@@ -1,0 +1,13 @@
+.cache/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+outputs/*
+!outputs/.gitkeep
+
+*.py[cod]
+.DS_Store
+Thumbs.db
+

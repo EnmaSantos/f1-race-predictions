@@ -1,0 +1,64 @@
+# F1 Race Prediction Models
+
+Colab-ready Formula 1 qualifying and race predictions using FastF1 timing data,
+current-weekend practice pace, and rolling driver/team form.
+
+The first notebook targets the **2026 Barcelona-Catalunya Grand Prix
+(June 12-14, 2026)**. It automatically refreshes available sessions, so FP3,
+qualifying, and race results are picked up after they are published.
+
+## Notebook
+
+Open `f1_weekend_predictions.ipynb` in VS Code, then:
+
+1. Click **Select Kernel**.
+2. Choose **Colab**.
+3. Choose **Auto Connect**.
+4. Sign in with the Google account that owns the Colab Pro subscription.
+5. Run the notebook from top to bottom.
+
+The official `Google.colab` VS Code extension is installed on this machine. A
+Colab runtime is remote, so generated files live in the runtime until they are
+downloaded or copied to Google Drive.
+
+You can also open the notebook from GitHub in the Colab website after the
+repository is pushed:
+
+```text
+https://colab.research.google.com/github/<github-user>/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb
+```
+
+## What The Model Does
+
+- Downloads 2026 session data with FastF1.
+- Uses FP1, FP2, and FP3 when available.
+- Gives more weight to FP2 for race pace and FP3 for qualifying pace.
+- Builds rolling driver and constructor form without using future results.
+- Trains separate random-forest models for qualifying and race position.
+- Runs Monte Carlo simulations for win, podium, and top-10 probabilities.
+- Uses actual qualifying order for the race model as soon as it is available.
+- Exports predictions to `outputs/`.
+
+This is a baseline forecasting model, not a betting model. Practice programs,
+fuel loads, tyre choices, weather, penalties, and reliability introduce large
+uncertainty.
+
+## Local Setup
+
+Colab installs dependencies in the notebook. For local execution:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+## GitHub
+
+The local repository uses `main`. After GitHub CLI authentication:
+
+```powershell
+gh auth login --web
+gh repo create f1-race-predictions --private --source . --remote origin --push
+```
+
