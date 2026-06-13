@@ -15,13 +15,16 @@ Open `f1_weekend_predictions.ipynb` in VS Code, then:
 
 1. Click **Select Kernel**.
 2. Choose **Colab**.
-3. Choose **Auto Connect**.
+3. Choose **New Colab Server** to select a GPU and High-RAM runtime.
 4. Sign in with the Google account that owns the Colab Pro subscription.
-5. Run the notebook from top to bottom.
+5. Select the new server and run the notebook from top to bottom.
 
 The official `Google.colab` VS Code extension is installed on this machine. A
 Colab runtime is remote, so generated files live in the runtime until they are
 downloaded or copied to Google Drive.
+
+See [COLAB_SETUP.md](COLAB_SETUP.md) for detailed GPU selection, verification,
+usage monitoring, and runtime shutdown instructions.
 
 You can also open the notebook from GitHub in the Colab website after the
 repository is pushed:
