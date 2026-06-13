@@ -77,6 +77,35 @@ server if it is still running. Otherwise, create a new GPU server with the
 steps above. A new server starts with fresh memory and must reinstall the
 notebook dependencies.
 
+## Quarto Reports
+
+Quarto must be installed inside the runtime that executes the notebook. A
+Quarto installation on your Mac is not visible to a Colab runtime whose files
+live under `/content`.
+
+The notebook's first code cell installs Quarto conditionally when connected to
+Colab. After creating or reconnecting to a Colab server:
+
+1. Run the dependency cell.
+2. Confirm that it prints a Quarto executable path.
+3. Run the model cells.
+4. Rerun the final report cell after qualifying or race results become
+   available.
+
+Colab servers are temporary, so a newly created server must install Quarto
+again. An existing server only needs the installation once.
+
+## Download Generated Files
+
+When the notebook uses a Colab kernel, it mounts Google Drive before defining
+the output directory. New artifacts are written directly to:
+
+`My Drive/f1-race-predictions/outputs`
+
+Run the notebook's final export cell after generating the report. It also
+rescues artifacts from the temporary `/content/outputs` directory, copies them
+to the Drive folder, verifies their sizes and creates one ZIP bundle.
+
 ## Troubleshooting
 
 - If **Colab** is missing from the kernel list, confirm that both the Google
@@ -87,3 +116,6 @@ notebook dependencies.
   `!nvidia-smi`.
 - If imports disappear after reconnecting, rerun the notebook's dependency
   installation cell because Colab runtimes are temporary.
+- If a report says Quarto is unavailable and its path starts with `/content`,
+  rerun the dependency cell in that same Colab kernel, then rerun the report
+  cell.
