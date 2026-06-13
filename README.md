@@ -1,5 +1,7 @@
 # F1 Race Prediction Models
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EnmaSantos/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb)
+
 Colab-ready Formula 1 qualifying and race predictions using FastF1 timing data,
 current-weekend practice pace, and rolling driver/team form.
 
@@ -25,7 +27,7 @@ You can also open the notebook from GitHub in the Colab website after the
 repository is pushed:
 
 ```text
-https://colab.research.google.com/github/<github-user>/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb
+https://colab.research.google.com/github/EnmaSantos/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb
 ```
 
 ## What The Model Does
@@ -61,4 +63,3 @@ The local repository uses `main`. After GitHub CLI authentication:
 gh auth login --web
 gh repo create f1-race-predictions --private --source . --remote origin --push
 ```
-
