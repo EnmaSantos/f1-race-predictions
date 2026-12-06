@@ -1,0 +1,57 @@
+round_num,race_date,grand_prix,driver,driver_code,team,qualifying_position_raw,grid_position_num,is_pit_lane_start,race_classification_raw,race_classification_num,race_laps_int,race_time_gap_or_status,race_points_num,missed_outcome_type,documented_cause
+1,2026-03-08,Australia,Isack Hadjar,HAD,Red Bull Racing,3,3,False,NC,,10,DNF,0.0,Retirement (DNF),DNF (Lap 10) — early retirement from P3 grid
+1,2026-03-08,Australia,Oscar Piastri,PIA,McLaren,5,5,False,NC,,0,DNS,0.0,Non-start (DNS),DNS — crashed on reconnaissance lap on way to grid
+1,2026-03-08,Australia,Liam Lawson,LAW,Racing Bulls,8,8,False,13,13,57,+1 lap,0.0,Classified outside points,Finished outside points in race
+2,2026-03-15,China,Oscar Piastri,PIA,McLaren,5,5,False,NC,,0,DNS,0.0,Non-start (DNS),DNS — power unit electrical failure before start
+2,2026-03-15,China,Lando Norris,NOR,McLaren,6,6,False,NC,,0,DNS,0.0,Non-start (DNS),DNS — pre-race car failure before start (McLaren double DNS)
+2,2026-03-15,China,Max Verstappen,VER,Red Bull Racing,8,8,False,NC,,45,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 45)
+3,2026-03-29,Japan,Isack Hadjar,HAD,Red Bull Racing,8,8,False,12,12,53,+56.154s,0.0,Classified outside points,Finished outside points in race
+3,2026-03-29,Japan,Gabriel Bortoleto,BOR,Audi,9,9,False,13,13,53,+59.078s,0.0,Classified outside points,Finished outside points in race
+3,2026-03-29,Japan,Arvid Lindblad,LIN,Racing Bulls,10,10,False,14,14,53,+59.848s,0.0,Classified outside points,Finished outside points in race
+4,2026-05-03,Miami,Pierre Gasly,GAS,Alpine,9,9,False,NC,,4,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 4)
+4,2026-05-03,Miami,Nico Hulkenberg,HUL,Audi,10,10,False,NC,,7,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 7)
+5,2026-05-24,Canada,George Russell,RUS,Mercedes,1,1,False,NC,,29,DNF,0.0,Retirement (DNF),DNF (Lap 29) — battery failure while leading teammate Antonelli
+5,2026-05-24,Canada,Lando Norris,NOR,McLaren,3,3,False,NC,,38,DNF,0.0,Retirement (DNF),DNF (Lap 38) — gearbox failure from P3 grid
+5,2026-05-24,Canada,Oscar Piastri,PIA,McLaren,4,4,False,11,11,66,+2 laps,0.0,Classified outside points,Finished outside points in race
+5,2026-05-24,Canada,Arvid Lindblad,LIN,Racing Bulls,9,9,False,NC,,0,DNS,0.0,Non-start (DNS),DNS — failed to start from P9 grid
+6,2026-06-07,Monaco,Max Verstappen,VER,Red Bull Racing,2,2,False,NC,,0,DNF,0.0,Retirement (DNF),DNF (Lap 0) — power unit response failure on start/formation lap from P2
+6,2026-06-07,Monaco,Charles Leclerc,LEC,Ferrari,4,4,False,NC,,64,DNF,0.0,Retirement (DNF),DNF (Lap 64) — late retirement from P4 grid
+6,2026-06-07,Monaco,George Russell,RUS,Mercedes,6,6,False,12,12,78,+43.353s,0.0,Classified outside points,Finished outside points in race
+6,2026-06-07,Monaco,Lando Norris,NOR,McLaren,8,8,False,NC,,43,DNF,0.0,Retirement (DNF),DNF (Lap 43) — retirement from P8 grid
+7,2026-06-14,Barcelona-Catalunya,Kimi Antonelli,ANT,Mercedes,3,3,False,16,16,61,DNF,0.0,Retirement (DNF),"DNF (Lap 61, classified P16) — late retirement from P3 grid"
+7,2026-06-14,Barcelona-Catalunya,Nico Hulkenberg,HUL,Audi,9,9,False,NC,,29,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 29)
+7,2026-06-14,Barcelona-Catalunya,Charles Leclerc,LEC,Ferrari,10,10,False,15,15,62,DNF,0.0,Retirement (DNF),"DNF (Lap 62, classified P15) — late retirement from P10 grid"
+9,2026-07-05,Great Britain,Kimi Antonelli,ANT,Mercedes,1,1,False,15,15,52,+8.005s,0.0,Classified outside points,Finished outside points in race
+9,2026-07-05,Great Britain,Max Verstappen,VER,Red Bull Racing,7,7,False,20,20,46,DNF,0.0,Retirement (DNF),"DNF (Lap 46, classified P20) — crash caused by rear-wing/DRS failure"
+9,2026-07-05,Great Britain,Oscar Piastri,PIA,McLaren,8,8,False,11,11,52,+4.014s,0.0,Classified outside points,Finished outside points in race
+10,2026-07-19,Belgium,George Russell,RUS,Mercedes,4,3,False,NC,,0,DNF,0.0,Retirement (DNF),DNF (Lap 0) — Turn 6 Lap 1 collision with Hamilton after start battery deficit
+10,2026-07-19,Belgium,Liam Lawson,LAW,Racing Bulls,11,9,False,12,12,44,+77.523s,0.0,Classified outside points,Finished outside points in race
+10,2026-07-19,Belgium,Pierre Gasly,GAS,Alpine,12,10,False,11,11,44,+76.991s,0.0,Classified outside points,Finished outside points in race
+11,2026-07-26,Hungary,Oscar Piastri,PIA,McLaren,5,3,False,NC,,55,DNF,0.0,Retirement (DNF),DNF (Lap 55) — gearbox failure while running in podium contention
+12,2026-08-23,Netherlands,Max Verstappen,VER,Red Bull Racing,7,7,False,NC,,0,DNF,0.0,Retirement (DNF),DNF (Lap 0) — Lap 1 crash at Luyendykbocht on damp patch (triggered Red Flag)
+12,2026-08-23,Netherlands,Gabriel Bortoleto,BOR,Audi,9,9,False,13,13,71,+1 lap,0.0,Classified outside points,Finished outside points in race
+12,2026-08-23,Netherlands,Arvid Lindblad,LIN,Racing Bulls,10,10,False,12,12,71,+1 lap,0.0,Classified outside points,Finished outside points in race
+13,2026-09-06,Italy,Charles Leclerc,LEC,Ferrari,4,3,False,NC,,1,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 1)
+13,2026-09-06,Italy,Gabriel Bortoleto,BOR,Audi,11,10,False,11,11,53,+65.187s,0.0,Classified outside points,Finished outside points in race
+14,2026-09-13,Spain,Lewis Hamilton,HAM,Ferrari,4,4,False,NC,,6,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 6)
+15,2026-09-26,Azerbaijan,Oscar Piastri,PIA,McLaren,3,3,False,13,13,51,+36.401s,0.0,Classified outside points,P13 (classified) — double lock-up into Turn 1 run-off after SC restart while P2
+15,2026-09-26,Azerbaijan,Lando Norris,NOR,McLaren,5,5,False,NC,,35,DNF,0.0,Retirement (DNF),DNF (Lap 1) — Turn 1 collision involving Alpine cars (Gasly & Colapinto)
+15,2026-09-26,Azerbaijan,Pierre Gasly,GAS,Alpine,7,7,False,NC,,35,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 35)
+15,2026-09-26,Azerbaijan,Franco Colapinto,COL,Alpine,10,9,False,NC,,36,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 36)
+16,2026-10-04,Bahrain,George Russell,RUS,Mercedes,8,7,False,20,20,49,DNF,0.0,Retirement (DNF),"DNF (Lap 49, classified P20) — late power unit failure from podium contention"
+16,2026-10-04,Bahrain,Pierre Gasly,GAS,Alpine,9,9,False,16,16,55,+23.315s,0.0,Classified outside points,Finished outside points in race
+16,2026-10-04,Bahrain,Gabriel Bortoleto,BOR,Audi,10,10,False,18,18,55,+28.233s,0.0,Classified outside points,Finished outside points in race
+17,2026-10-11,Singapore,Pierre Gasly,GAS,Alpine,8,7,False,11,11,61,+1 lap,0.0,Classified outside points,Finished outside points in race
+17,2026-10-11,Singapore,Arvid Lindblad,LIN,Racing Bulls,10,9,False,15,15,61,+1 lap,0.0,Classified outside points,Finished outside points in race
+19,2026-11-01,Mexico,Arvid Lindblad,LIN,Racing Bulls,8,8,False,NC,,58,DNF,0.0,Retirement (DNF),Retirement (DNF) (Lap 58)
+19,2026-11-01,Mexico,Pierre Gasly,GAS,Alpine,9,9,False,17,17,71,+51.483s,0.0,Classified outside points,Finished outside points in race
+19,2026-11-01,Mexico,Nico Hulkenberg,HUL,Audi,10,10,False,14,14,71,+29.977s,0.0,Classified outside points,Finished outside points in race
+20,2026-11-08,Brazil,Oliver Bearman,BEA,Haas F1 Team,8,6,False,17,17,70,+1 lap,0.0,Classified outside points,Finished outside points in race
+20,2026-11-08,Brazil,Fernando Alonso,ALO,Aston Martin,9,8,False,12,12,70,+1 lap,0.0,Classified outside points,Finished outside points in race
+20,2026-11-08,Brazil,Alexander Albon,ALB,Williams,10,9,False,15,15,70,+1 lap,0.0,Classified outside points,Finished outside points in race
+21,2026-11-21,Las Vegas,Isack Hadjar,HAD,Red Bull Racing,5,4,False,15,15,50,+46.488s,0.0,Classified outside points,Finished outside points in race
+21,2026-11-21,Las Vegas,Arvid Lindblad,LIN,Racing Bulls,6,5,False,NC,,19,DNF,0.0,Retirement (DNF),DNF (Lap 19) — crash/spin behind Safety Car on cold tyres from P5 grid
+21,2026-11-21,Las Vegas,Liam Lawson,LAW,Racing Bulls,8,7,False,14,14,50,+36.588s,0.0,Classified outside points,Finished outside points in race
+22,2026-11-29,Qatar,Arvid Lindblad,LIN,Racing Bulls,8,8,False,NC,,12,DNF,0.0,Retirement (DNF),DNF (Lap 12) — Lap 1 wheel-to-wheel collision damage with teammate Lawson
+23,2026-12-06,Abu Dhabi,Arvid Lindblad,LIN,Racing Bulls,9,9,False,NC,,0,DNF,0.0,Retirement (DNF),DNF (Lap 0) — Turn 6 Lap 1 collision involving Gasly (5s penalty to Gasly)
+23,2026-12-06,Abu Dhabi,Liam Lawson,LAW,Racing Bulls,10,10,False,13,13,58,+86.852s,0.0,Classified outside points,Finished outside points in race

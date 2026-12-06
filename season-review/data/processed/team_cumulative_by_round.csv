@@ -1,0 +1,254 @@
+round_num,race_date,grand_prix,team,is_sprint_weekend,team_gp_points,team_sprint_points,team_total_points,cum_gp_points,cum_sprint_points,cum_total_points
+1,2026-03-08,Australia,Mercedes,False,43.0,0.0,43.0,43.0,0.0,43.0
+1,2026-03-08,Australia,Ferrari,False,27.0,0.0,27.0,27.0,0.0,27.0
+1,2026-03-08,Australia,McLaren,False,10.0,0.0,10.0,10.0,0.0,10.0
+1,2026-03-08,Australia,Red Bull Racing,False,8.0,0.0,8.0,8.0,0.0,8.0
+1,2026-03-08,Australia,Haas F1 Team,False,6.0,0.0,6.0,6.0,0.0,6.0
+1,2026-03-08,Australia,Racing Bulls,False,4.0,0.0,4.0,4.0,0.0,4.0
+1,2026-03-08,Australia,Audi,False,2.0,0.0,2.0,2.0,0.0,2.0
+1,2026-03-08,Australia,Alpine,False,1.0,0.0,1.0,1.0,0.0,1.0
+1,2026-03-08,Australia,Aston Martin,False,0.0,0.0,0.0,0.0,0.0,0.0
+1,2026-03-08,Australia,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+1,2026-03-08,Australia,Williams,False,0.0,0.0,0.0,0.0,0.0,0.0
+2,2026-03-15,China,Mercedes,True,43.0,12.0,55.0,86.0,12.0,98.0
+2,2026-03-15,China,Ferrari,True,27.0,13.0,40.0,54.0,13.0,67.0
+2,2026-03-15,China,McLaren,True,0.0,8.0,8.0,10.0,8.0,18.0
+2,2026-03-15,China,Haas F1 Team,True,10.0,1.0,11.0,16.0,1.0,17.0
+2,2026-03-15,China,Red Bull Racing,True,4.0,0.0,4.0,12.0,0.0,12.0
+2,2026-03-15,China,Racing Bulls,True,6.0,2.0,8.0,10.0,2.0,12.0
+2,2026-03-15,China,Alpine,True,9.0,0.0,9.0,10.0,0.0,10.0
+2,2026-03-15,China,Williams,True,2.0,0.0,2.0,2.0,0.0,2.0
+2,2026-03-15,China,Audi,True,0.0,0.0,0.0,2.0,0.0,2.0
+2,2026-03-15,China,Aston Martin,True,0.0,0.0,0.0,0.0,0.0,0.0
+2,2026-03-15,China,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+3,2026-03-29,Japan,Mercedes,False,37.0,0.0,37.0,123.0,12.0,135.0
+3,2026-03-29,Japan,Ferrari,False,23.0,0.0,23.0,77.0,13.0,90.0
+3,2026-03-29,Japan,McLaren,False,28.0,0.0,28.0,38.0,8.0,46.0
+3,2026-03-29,Japan,Haas F1 Team,False,1.0,0.0,1.0,17.0,1.0,18.0
+3,2026-03-29,Japan,Red Bull Racing,False,4.0,0.0,4.0,16.0,0.0,16.0
+3,2026-03-29,Japan,Alpine,False,6.0,0.0,6.0,16.0,0.0,16.0
+3,2026-03-29,Japan,Racing Bulls,False,2.0,0.0,2.0,12.0,2.0,14.0
+3,2026-03-29,Japan,Williams,False,0.0,0.0,0.0,2.0,0.0,2.0
+3,2026-03-29,Japan,Audi,False,0.0,0.0,0.0,2.0,0.0,2.0
+3,2026-03-29,Japan,Aston Martin,False,0.0,0.0,0.0,0.0,0.0,0.0
+3,2026-03-29,Japan,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+4,2026-05-03,Miami,Mercedes,True,37.0,8.0,45.0,160.0,20.0,180.0
+4,2026-05-03,Miami,Ferrari,True,12.0,8.0,20.0,89.0,21.0,110.0
+4,2026-05-03,Miami,McLaren,True,33.0,15.0,48.0,71.0,23.0,94.0
+4,2026-05-03,Miami,Red Bull Racing,True,10.0,4.0,14.0,26.0,4.0,30.0
+4,2026-05-03,Miami,Alpine,True,6.0,1.0,7.0,22.0,1.0,23.0
+4,2026-05-03,Miami,Haas F1 Team,True,0.0,0.0,0.0,17.0,1.0,18.0
+4,2026-05-03,Miami,Racing Bulls,True,0.0,0.0,0.0,12.0,2.0,14.0
+4,2026-05-03,Miami,Williams,True,3.0,0.0,3.0,5.0,0.0,5.0
+4,2026-05-03,Miami,Audi,True,0.0,0.0,0.0,2.0,0.0,2.0
+4,2026-05-03,Miami,Aston Martin,True,0.0,0.0,0.0,0.0,0.0,0.0
+4,2026-05-03,Miami,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+5,2026-05-24,Canada,Mercedes,True,25.0,14.0,39.0,185.0,34.0,219.0
+5,2026-05-24,Canada,Ferrari,True,30.0,7.0,37.0,119.0,28.0,147.0
+5,2026-05-24,Canada,McLaren,True,0.0,12.0,12.0,71.0,35.0,106.0
+5,2026-05-24,Canada,Red Bull Racing,True,25.0,2.0,27.0,51.0,6.0,57.0
+5,2026-05-24,Canada,Alpine,True,12.0,0.0,12.0,34.0,1.0,35.0
+5,2026-05-24,Canada,Racing Bulls,True,6.0,1.0,7.0,18.0,3.0,21.0
+5,2026-05-24,Canada,Haas F1 Team,True,1.0,0.0,1.0,18.0,1.0,19.0
+5,2026-05-24,Canada,Williams,True,2.0,0.0,2.0,7.0,0.0,7.0
+5,2026-05-24,Canada,Audi,True,0.0,0.0,0.0,2.0,0.0,2.0
+5,2026-05-24,Canada,Aston Martin,True,0.0,0.0,0.0,0.0,0.0,0.0
+5,2026-05-24,Canada,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+6,2026-06-07,Monaco,Mercedes,False,25.0,0.0,25.0,210.0,34.0,244.0
+6,2026-06-07,Monaco,Ferrari,False,18.0,0.0,18.0,137.0,28.0,165.0
+6,2026-06-07,Monaco,McLaren,False,12.0,0.0,12.0,83.0,35.0,118.0
+6,2026-06-07,Monaco,Red Bull Racing,False,15.0,0.0,15.0,66.0,6.0,72.0
+6,2026-06-07,Monaco,Alpine,False,6.0,0.0,6.0,40.0,1.0,41.0
+6,2026-06-07,Monaco,Racing Bulls,False,18.0,0.0,18.0,36.0,3.0,39.0
+6,2026-06-07,Monaco,Haas F1 Team,False,2.0,0.0,2.0,20.0,1.0,21.0
+6,2026-06-07,Monaco,Williams,False,4.0,0.0,4.0,11.0,0.0,11.0
+6,2026-06-07,Monaco,Audi,False,0.0,0.0,0.0,2.0,0.0,2.0
+6,2026-06-07,Monaco,Aston Martin,False,1.0,0.0,1.0,1.0,0.0,1.0
+6,2026-06-07,Monaco,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+7,2026-06-14,Barcelona-Catalunya,Mercedes,False,18.0,0.0,18.0,228.0,34.0,262.0
+7,2026-06-14,Barcelona-Catalunya,Ferrari,False,25.0,0.0,25.0,162.0,28.0,190.0
+7,2026-06-14,Barcelona-Catalunya,McLaren,False,25.0,0.0,25.0,108.0,35.0,143.0
+7,2026-06-14,Barcelona-Catalunya,Red Bull Racing,False,20.0,0.0,20.0,86.0,6.0,92.0
+7,2026-06-14,Barcelona-Catalunya,Alpine,False,7.0,0.0,7.0,47.0,1.0,48.0
+7,2026-06-14,Barcelona-Catalunya,Racing Bulls,False,6.0,0.0,6.0,42.0,3.0,45.0
+7,2026-06-14,Barcelona-Catalunya,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+7,2026-06-14,Barcelona-Catalunya,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+7,2026-06-14,Barcelona-Catalunya,Audi,False,0.0,0.0,0.0,2.0,0.0,2.0
+7,2026-06-14,Barcelona-Catalunya,Aston Martin,False,0.0,0.0,0.0,1.0,0.0,1.0
+7,2026-06-14,Barcelona-Catalunya,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+8,2026-06-28,Austria,Mercedes,False,40.0,0.0,40.0,268.0,34.0,302.0
+8,2026-06-28,Austria,Ferrari,False,14.0,0.0,14.0,176.0,28.0,204.0
+8,2026-06-28,Austria,McLaren,False,18.0,0.0,18.0,126.0,35.0,161.0
+8,2026-06-28,Austria,Red Bull Racing,False,26.0,0.0,26.0,112.0,6.0,118.0
+8,2026-06-28,Austria,Alpine,False,0.0,0.0,0.0,47.0,1.0,48.0
+8,2026-06-28,Austria,Racing Bulls,False,3.0,0.0,3.0,45.0,3.0,48.0
+8,2026-06-28,Austria,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+8,2026-06-28,Austria,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+8,2026-06-28,Austria,Audi,False,0.0,0.0,0.0,2.0,0.0,2.0
+8,2026-06-28,Austria,Aston Martin,False,0.0,0.0,0.0,1.0,0.0,1.0
+8,2026-06-28,Austria,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+9,2026-07-05,Great Britain,Mercedes,True,18.0,13.0,31.0,286.0,47.0,333.0
+9,2026-07-05,Great Britain,Ferrari,True,40.0,11.0,51.0,216.0,39.0,255.0
+9,2026-07-05,Great Britain,McLaren,True,12.0,8.0,20.0,138.0,43.0,181.0
+9,2026-07-05,Great Britain,Red Bull Racing,True,10.0,3.0,13.0,122.0,9.0,131.0
+9,2026-07-05,Great Britain,Racing Bulls,True,14.0,1.0,15.0,59.0,4.0,63.0
+9,2026-07-05,Great Britain,Alpine,True,3.0,0.0,3.0,50.0,1.0,51.0
+9,2026-07-05,Great Britain,Haas F1 Team,True,0.0,0.0,0.0,20.0,1.0,21.0
+9,2026-07-05,Great Britain,Williams,True,0.0,0.0,0.0,11.0,0.0,11.0
+9,2026-07-05,Great Britain,Audi,True,4.0,0.0,4.0,6.0,0.0,6.0
+9,2026-07-05,Great Britain,Aston Martin,True,0.0,0.0,0.0,1.0,0.0,1.0
+9,2026-07-05,Great Britain,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+10,2026-07-19,Belgium,Mercedes,False,25.0,0.0,25.0,311.0,47.0,358.0
+10,2026-07-19,Belgium,Ferrari,False,30.0,0.0,30.0,246.0,39.0,285.0
+10,2026-07-19,Belgium,McLaren,False,16.0,0.0,16.0,154.0,43.0,197.0
+10,2026-07-19,Belgium,Red Bull Racing,False,23.0,0.0,23.0,145.0,9.0,154.0
+10,2026-07-19,Belgium,Racing Bulls,False,2.0,0.0,2.0,61.0,4.0,65.0
+10,2026-07-19,Belgium,Alpine,False,1.0,0.0,1.0,51.0,1.0,52.0
+10,2026-07-19,Belgium,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+10,2026-07-19,Belgium,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+10,2026-07-19,Belgium,Audi,False,4.0,0.0,4.0,10.0,0.0,10.0
+10,2026-07-19,Belgium,Aston Martin,False,0.0,0.0,0.0,1.0,0.0,1.0
+10,2026-07-19,Belgium,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+11,2026-07-26,Hungary,Mercedes,False,21.0,0.0,21.0,332.0,47.0,379.0
+11,2026-07-26,Hungary,Ferrari,False,22.0,0.0,22.0,268.0,39.0,307.0
+11,2026-07-26,Hungary,McLaren,False,25.0,0.0,25.0,179.0,43.0,222.0
+11,2026-07-26,Hungary,Red Bull Racing,False,26.0,0.0,26.0,171.0,9.0,180.0
+11,2026-07-26,Hungary,Racing Bulls,False,5.0,0.0,5.0,66.0,4.0,70.0
+11,2026-07-26,Hungary,Alpine,False,0.0,0.0,0.0,51.0,1.0,52.0
+11,2026-07-26,Hungary,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+11,2026-07-26,Hungary,Audi,False,2.0,0.0,2.0,12.0,0.0,12.0
+11,2026-07-26,Hungary,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+11,2026-07-26,Hungary,Aston Martin,False,0.0,0.0,0.0,1.0,0.0,1.0
+11,2026-07-26,Hungary,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+12,2026-08-23,Netherlands,Mercedes,True,33.0,13.0,46.0,365.0,60.0,425.0
+12,2026-08-23,Netherlands,Ferrari,True,22.0,9.0,31.0,290.0,48.0,338.0
+12,2026-08-23,Netherlands,McLaren,True,33.0,10.0,43.0,212.0,53.0,265.0
+12,2026-08-23,Netherlands,Red Bull Racing,True,6.0,3.0,9.0,177.0,12.0,189.0
+12,2026-08-23,Netherlands,Racing Bulls,True,0.0,0.0,0.0,66.0,4.0,70.0
+12,2026-08-23,Netherlands,Alpine,True,1.0,1.0,2.0,52.0,2.0,54.0
+12,2026-08-23,Netherlands,Haas F1 Team,True,0.0,0.0,0.0,20.0,1.0,21.0
+12,2026-08-23,Netherlands,Audi,True,4.0,0.0,4.0,16.0,0.0,16.0
+12,2026-08-23,Netherlands,Williams,True,0.0,0.0,0.0,11.0,0.0,11.0
+12,2026-08-23,Netherlands,Aston Martin,True,2.0,0.0,2.0,3.0,0.0,3.0
+12,2026-08-23,Netherlands,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+13,2026-09-06,Italy,Mercedes,False,43.0,0.0,43.0,408.0,60.0,468.0
+13,2026-09-06,Italy,Ferrari,False,8.0,0.0,8.0,298.0,48.0,346.0
+13,2026-09-06,Italy,McLaren,False,22.0,0.0,22.0,234.0,53.0,287.0
+13,2026-09-06,Italy,Red Bull Racing,False,15.0,0.0,15.0,192.0,12.0,204.0
+13,2026-09-06,Italy,Racing Bulls,False,5.0,0.0,5.0,71.0,4.0,75.0
+13,2026-09-06,Italy,Alpine,False,8.0,0.0,8.0,60.0,2.0,62.0
+13,2026-09-06,Italy,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+13,2026-09-06,Italy,Audi,False,0.0,0.0,0.0,16.0,0.0,16.0
+13,2026-09-06,Italy,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+13,2026-09-06,Italy,Aston Martin,False,0.0,0.0,0.0,3.0,0.0,3.0
+13,2026-09-06,Italy,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+14,2026-09-13,Spain,Mercedes,False,35.0,0.0,35.0,443.0,60.0,503.0
+14,2026-09-13,Spain,Ferrari,False,12.0,0.0,12.0,310.0,48.0,358.0
+14,2026-09-13,Spain,McLaren,False,19.0,0.0,19.0,253.0,53.0,306.0
+14,2026-09-13,Spain,Red Bull Racing,False,26.0,0.0,26.0,218.0,12.0,230.0
+14,2026-09-13,Spain,Racing Bulls,False,2.0,0.0,2.0,73.0,4.0,77.0
+14,2026-09-13,Spain,Alpine,False,6.0,0.0,6.0,66.0,2.0,68.0
+14,2026-09-13,Spain,Haas F1 Team,False,0.0,0.0,0.0,20.0,1.0,21.0
+14,2026-09-13,Spain,Audi,False,1.0,0.0,1.0,17.0,0.0,17.0
+14,2026-09-13,Spain,Williams,False,0.0,0.0,0.0,11.0,0.0,11.0
+14,2026-09-13,Spain,Aston Martin,False,0.0,0.0,0.0,3.0,0.0,3.0
+14,2026-09-13,Spain,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+15,2026-09-26,Azerbaijan,Mercedes,False,35.0,0.0,35.0,478.0,60.0,538.0
+15,2026-09-26,Azerbaijan,Ferrari,False,20.0,0.0,20.0,330.0,48.0,378.0
+15,2026-09-26,Azerbaijan,McLaren,False,0.0,0.0,0.0,253.0,53.0,306.0
+15,2026-09-26,Azerbaijan,Red Bull Racing,False,33.0,0.0,33.0,251.0,12.0,263.0
+15,2026-09-26,Azerbaijan,Racing Bulls,False,6.0,0.0,6.0,79.0,4.0,83.0
+15,2026-09-26,Azerbaijan,Alpine,False,0.0,0.0,0.0,66.0,2.0,68.0
+15,2026-09-26,Azerbaijan,Haas F1 Team,False,6.0,0.0,6.0,26.0,1.0,27.0
+15,2026-09-26,Azerbaijan,Audi,False,0.0,0.0,0.0,17.0,0.0,17.0
+15,2026-09-26,Azerbaijan,Williams,False,1.0,0.0,1.0,12.0,0.0,12.0
+15,2026-09-26,Azerbaijan,Aston Martin,False,0.0,0.0,0.0,3.0,0.0,3.0
+15,2026-09-26,Azerbaijan,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+16,2026-10-04,Bahrain,Mercedes,False,18.0,0.0,18.0,496.0,60.0,556.0
+16,2026-10-04,Bahrain,Ferrari,False,27.0,0.0,27.0,357.0,48.0,405.0
+16,2026-10-04,Bahrain,McLaren,False,10.0,0.0,10.0,263.0,53.0,316.0
+16,2026-10-04,Bahrain,Red Bull Racing,False,35.0,0.0,35.0,286.0,12.0,298.0
+16,2026-10-04,Bahrain,Racing Bulls,False,7.0,0.0,7.0,86.0,4.0,90.0
+16,2026-10-04,Bahrain,Alpine,False,0.0,0.0,0.0,66.0,2.0,68.0
+16,2026-10-04,Bahrain,Haas F1 Team,False,0.0,0.0,0.0,26.0,1.0,27.0
+16,2026-10-04,Bahrain,Audi,False,0.0,0.0,0.0,17.0,0.0,17.0
+16,2026-10-04,Bahrain,Williams,False,0.0,0.0,0.0,12.0,0.0,12.0
+16,2026-10-04,Bahrain,Aston Martin,False,4.0,0.0,4.0,7.0,0.0,7.0
+16,2026-10-04,Bahrain,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+17,2026-10-11,Singapore,Mercedes,True,17.0,5.0,22.0,513.0,65.0,578.0
+17,2026-10-11,Singapore,Ferrari,True,26.0,13.0,39.0,383.0,61.0,444.0
+17,2026-10-11,Singapore,McLaren,True,22.0,1.0,23.0,285.0,54.0,339.0
+17,2026-10-11,Singapore,Red Bull Racing,True,26.0,8.0,34.0,312.0,20.0,332.0
+17,2026-10-11,Singapore,Racing Bulls,True,6.0,4.0,10.0,92.0,8.0,100.0
+17,2026-10-11,Singapore,Alpine,True,0.0,0.0,0.0,66.0,2.0,68.0
+17,2026-10-11,Singapore,Haas F1 Team,True,0.0,3.0,3.0,26.0,4.0,30.0
+17,2026-10-11,Singapore,Audi,True,4.0,2.0,6.0,21.0,2.0,23.0
+17,2026-10-11,Singapore,Williams,True,0.0,0.0,0.0,12.0,0.0,12.0
+17,2026-10-11,Singapore,Aston Martin,True,0.0,0.0,0.0,7.0,0.0,7.0
+17,2026-10-11,Singapore,Cadillac,True,0.0,0.0,0.0,0.0,0.0,0.0
+18,2026-10-25,United States,Mercedes,False,29.0,0.0,29.0,542.0,65.0,607.0
+18,2026-10-25,United States,Ferrari,False,30.0,0.0,30.0,413.0,61.0,474.0
+18,2026-10-25,United States,McLaren,False,16.0,0.0,16.0,301.0,54.0,355.0
+18,2026-10-25,United States,Red Bull Racing,False,23.0,0.0,23.0,335.0,20.0,355.0
+18,2026-10-25,United States,Racing Bulls,False,2.0,0.0,2.0,94.0,8.0,102.0
+18,2026-10-25,United States,Alpine,False,1.0,0.0,1.0,67.0,2.0,69.0
+18,2026-10-25,United States,Haas F1 Team,False,0.0,0.0,0.0,26.0,4.0,30.0
+18,2026-10-25,United States,Audi,False,0.0,0.0,0.0,21.0,2.0,23.0
+18,2026-10-25,United States,Williams,False,0.0,0.0,0.0,12.0,0.0,12.0
+18,2026-10-25,United States,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+18,2026-10-25,United States,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+19,2026-11-01,Mexico,Mercedes,False,23.0,0.0,23.0,565.0,65.0,630.0
+19,2026-11-01,Mexico,Ferrari,False,30.0,0.0,30.0,443.0,61.0,504.0
+19,2026-11-01,Mexico,Red Bull Racing,False,27.0,0.0,27.0,362.0,20.0,382.0
+19,2026-11-01,Mexico,McLaren,False,10.0,0.0,10.0,311.0,54.0,365.0
+19,2026-11-01,Mexico,Racing Bulls,False,6.0,0.0,6.0,100.0,8.0,108.0
+19,2026-11-01,Mexico,Alpine,False,0.0,0.0,0.0,67.0,2.0,69.0
+19,2026-11-01,Mexico,Haas F1 Team,False,1.0,0.0,1.0,27.0,4.0,31.0
+19,2026-11-01,Mexico,Audi,False,4.0,0.0,4.0,25.0,2.0,27.0
+19,2026-11-01,Mexico,Williams,False,0.0,0.0,0.0,12.0,0.0,12.0
+19,2026-11-01,Mexico,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+19,2026-11-01,Mexico,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+20,2026-11-08,Brazil,Mercedes,False,22.0,0.0,22.0,587.0,65.0,652.0
+20,2026-11-08,Brazil,Ferrari,False,6.0,0.0,6.0,449.0,61.0,510.0
+20,2026-11-08,Brazil,Red Bull Racing,False,33.0,0.0,33.0,395.0,20.0,415.0
+20,2026-11-08,Brazil,McLaren,False,33.0,0.0,33.0,344.0,54.0,398.0
+20,2026-11-08,Brazil,Racing Bulls,False,6.0,0.0,6.0,106.0,8.0,114.0
+20,2026-11-08,Brazil,Alpine,False,0.0,0.0,0.0,67.0,2.0,69.0
+20,2026-11-08,Brazil,Haas F1 Team,False,0.0,0.0,0.0,27.0,4.0,31.0
+20,2026-11-08,Brazil,Audi,False,1.0,0.0,1.0,26.0,2.0,28.0
+20,2026-11-08,Brazil,Williams,False,0.0,0.0,0.0,12.0,0.0,12.0
+20,2026-11-08,Brazil,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+20,2026-11-08,Brazil,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+21,2026-11-21,Las Vegas,Mercedes,False,14.0,0.0,14.0,601.0,65.0,666.0
+21,2026-11-21,Las Vegas,Ferrari,False,7.0,0.0,7.0,456.0,61.0,517.0
+21,2026-11-21,Las Vegas,Red Bull Racing,False,25.0,0.0,25.0,420.0,20.0,440.0
+21,2026-11-21,Las Vegas,McLaren,False,33.0,0.0,33.0,377.0,54.0,431.0
+21,2026-11-21,Las Vegas,Racing Bulls,False,0.0,0.0,0.0,106.0,8.0,114.0
+21,2026-11-21,Las Vegas,Alpine,False,18.0,0.0,18.0,85.0,2.0,87.0
+21,2026-11-21,Las Vegas,Haas F1 Team,False,0.0,0.0,0.0,27.0,4.0,31.0
+21,2026-11-21,Las Vegas,Audi,False,0.0,0.0,0.0,26.0,2.0,28.0
+21,2026-11-21,Las Vegas,Williams,False,4.0,0.0,4.0,16.0,0.0,16.0
+21,2026-11-21,Las Vegas,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+21,2026-11-21,Las Vegas,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+22,2026-11-29,Qatar,Mercedes,False,43.0,0.0,43.0,644.0,65.0,709.0
+22,2026-11-29,Qatar,Ferrari,False,14.0,0.0,14.0,470.0,61.0,531.0
+22,2026-11-29,Qatar,McLaren,False,25.0,0.0,25.0,402.0,54.0,456.0
+22,2026-11-29,Qatar,Red Bull Racing,False,16.0,0.0,16.0,436.0,20.0,456.0
+22,2026-11-29,Qatar,Racing Bulls,False,2.0,0.0,2.0,108.0,8.0,116.0
+22,2026-11-29,Qatar,Alpine,False,0.0,0.0,0.0,85.0,2.0,87.0
+22,2026-11-29,Qatar,Haas F1 Team,False,0.0,0.0,0.0,27.0,4.0,31.0
+22,2026-11-29,Qatar,Audi,False,1.0,0.0,1.0,27.0,2.0,29.0
+22,2026-11-29,Qatar,Williams,False,0.0,0.0,0.0,16.0,0.0,16.0
+22,2026-11-29,Qatar,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+22,2026-11-29,Qatar,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
+23,2026-12-06,Abu Dhabi,Mercedes,False,27.0,0.0,27.0,671.0,65.0,736.0
+23,2026-12-06,Abu Dhabi,Ferrari,False,14.0,0.0,14.0,484.0,61.0,545.0
+23,2026-12-06,Abu Dhabi,Red Bull Racing,False,29.0,0.0,29.0,465.0,20.0,485.0
+23,2026-12-06,Abu Dhabi,McLaren,False,28.0,0.0,28.0,430.0,54.0,484.0
+23,2026-12-06,Abu Dhabi,Racing Bulls,False,0.0,0.0,0.0,108.0,8.0,116.0
+23,2026-12-06,Abu Dhabi,Alpine,False,2.0,0.0,2.0,87.0,2.0,89.0
+23,2026-12-06,Abu Dhabi,Haas F1 Team,False,1.0,0.0,1.0,28.0,4.0,32.0
+23,2026-12-06,Abu Dhabi,Audi,False,0.0,0.0,0.0,27.0,2.0,29.0
+23,2026-12-06,Abu Dhabi,Williams,False,0.0,0.0,0.0,16.0,0.0,16.0
+23,2026-12-06,Abu Dhabi,Aston Martin,False,0.0,0.0,0.0,7.0,0.0,7.0
+23,2026-12-06,Abu Dhabi,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0

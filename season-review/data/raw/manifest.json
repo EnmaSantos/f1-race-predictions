@@ -1,0 +1,23 @@
+{
+  "season": 2026,
+  "generated_at_utc": "2026-12-06T22:24:34.579497+00:00",
+  "inputs": {
+    "raw_csv": {
+      "path": "F1_2026_Driver_Weekend_Data.csv",
+      "sha256": "0c49478b61d02813764d847148866a1d033728f6d284ef791e5fd2a69bb6c4c5",
+      "rows": 506
+    },
+    "grid_notes": {
+      "path": "grid_notes_2026.json",
+      "sha256": "ce3beda9085fd3d03806cf32539230988f9d2a3e01552ad0122572a3787a49d2",
+      "pit_lane_starts": 14
+    }
+  },
+  "sql_files": [
+    "01_schema_and_clean_views.sql",
+    "02_points_and_standings.sql",
+    "03_streaks_and_teammates.sql",
+    "04_rankings_and_opportunities.sql"
+  ],
+  "validation_passed": true
+}

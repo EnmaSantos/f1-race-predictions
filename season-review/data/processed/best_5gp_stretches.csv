@@ -1,0 +1,37 @@
+entity,season_gp_avg,end_round,end_grand_prix,start_round,start_grand_prix,calendar_window_len,window_5gp_points,window_5gp_avg,lift_vs_season_avg,entity_type,rounds_entered,starts_in_window
+Alpine,3.782608695652174,6,Monaco,2,China,5,39.0,7.8,4.017391304347826,Constructor,,
+Aston Martin,0.30434782608695654,16,Bahrain,12,Netherlands,5,6.0,1.2,0.8956521739130434,Constructor,,
+Audi,1.173913043478261,12,Netherlands,8,Austria,5,14.0,2.8,1.6260869565217388,Constructor,,
+Cadillac,0.0,5,Canada,1,Australia,5,0.0,0.0,0.0,Constructor,,
+Ferrari,21.043478260869566,19,Mexico,15,Azerbaijan,5,133.0,26.6,5.556521739130435,Constructor,,
+Haas F1 Team,1.2173913043478262,5,Canada,1,Australia,5,18.0,3.6,2.382608695652174,Constructor,,
+McLaren,18.695652173913043,23,Abu Dhabi,19,Mexico,5,129.0,25.8,7.104347826086958,Constructor,,
+Mercedes,29.17391304347826,5,Canada,1,Australia,5,185.0,37.0,7.826086956521738,Constructor,,
+Racing Bulls,4.695652173913044,9,Great Britain,5,Canada,5,47.0,9.4,4.7043478260869565,Constructor,,
+Red Bull Racing,20.217391304347824,19,Mexico,15,Azerbaijan,5,144.0,28.8,8.582608695652176,Constructor,,
+Williams,0.6956521739130435,6,Monaco,2,China,5,11.0,2.2,1.5043478260869567,Constructor,,
+Alexander Albon,0.21739130434782608,6,Monaco,2,China,5,5.0,1.0,0.782608695652174,Driver,23.0,5.0
+Arvid Lindblad,1.608695652173913,10,Belgium,6,Monaco,5,19.0,3.8,2.1913043478260867,Driver,23.0,5.0
+Carlos Sainz,0.4782608695652174,5,Canada,1,Australia,5,6.0,1.2,0.7217391304347825,Driver,23.0,5.0
+Charles Leclerc,9.91304347826087,18,United States,14,Spain,5,72.0,14.4,4.486956521739131,Driver,23.0,5.0
+Esteban Ocon,0.3888888888888889,15,Azerbaijan,11,Hungary,5,4.0,0.8,0.41111111111111115,Driver,18.0,5.0
+Fernando Alonso,0.30434782608695654,16,Bahrain,12,Netherlands,5,6.0,1.2,0.8956521739130434,Driver,23.0,5.0
+Franco Colapinto,1.5217391304347827,5,Canada,1,Australia,5,15.0,3.0,1.4782608695652173,Driver,23.0,5.0
+Gabriel Bortoleto,0.6521739130434783,10,Belgium,6,Monaco,5,8.0,1.6,0.9478260869565218,Driver,23.0,5.0
+George Russell,11.304347826086957,15,Azerbaijan,11,Hungary,5,74.0,14.8,3.4956521739130437,Driver,23.0,5.0
+Isack Hadjar,6.5,9,Great Britain,5,Canada,5,51.0,10.2,3.6999999999999993,Driver,20.0,5.0
+Kimi Antonelli,17.869565217391305,6,Monaco,2,China,5,125.0,25.0,7.130434782608695,Driver,23.0,5.0
+Lance Stroll,0.0,5,Canada,1,Australia,5,0.0,0.0,0.0,Driver,23.0,5.0
+Lando Norris,10.91304347826087,14,Spain,10,Belgium,5,83.0,16.6,5.686956521739132,Driver,23.0,5.0
+Lewis Hamilton,11.130434782608695,9,Great Britain,5,Canada,5,86.0,17.2,6.069565217391304,Driver,23.0,5.0
+Liam Lawson,3.652173913043478,9,Great Britain,5,Canada,5,30.0,6.0,2.347826086956522,Driver,23.0,5.0
+Max Verstappen,13.956521739130435,19,Mexico,15,Azerbaijan,5,108.0,21.6,7.643478260869566,Driver,23.0,5.0
+Nico Hulkenberg,0.5217391304347826,14,Spain,10,Belgium,5,7.0,1.4,0.8782608695652173,Driver,23.0,5.0
+Oliver Bearman,0.8695652173913043,5,Canada,1,Australia,5,17.0,3.4,2.5304347826086957,Driver,23.0,5.0
+Oscar Piastri,7.782608695652174,23,Abu Dhabi,19,Mexico,5,56.0,11.2,3.4173913043478255,Driver,23.0,5.0
+Pierre Gasly,2.260869565217391,6,Monaco,2,China,5,24.0,4.8,2.5391304347826087,Driver,23.0,5.0
+Rafael Camara,0.0,5,Canada,1,Australia,5,0.0,0.0,0.0,Driver,4.0,0.0
+Ryo Hirakawa,1.0,19,Mexico,15,Azerbaijan,5,1.0,0.2,-0.8,Driver,1.0,1.0
+Sergio Perez,0.0,5,Canada,1,Australia,5,0.0,0.0,0.0,Driver,23.0,5.0
+Valtteri Bottas,0.0,5,Canada,1,Australia,5,0.0,0.0,0.0,Driver,23.0,5.0
+Yuki Tsunoda,0.3333333333333333,13,Italy,9,Great Britain,5,1.0,0.2,-0.1333333333333333,Driver,3.0,2.0

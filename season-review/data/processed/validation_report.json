@@ -1,0 +1,38 @@
+{
+  "all_checks_passed": true,
+  "checks": {
+    "row_count_matches_506": true,
+    "rounds_match_23": true,
+    "drivers_match_25": true,
+    "teams_match_11": true,
+    "primary_keys_unique": true,
+    "sprint_rows_match_132_across_6_rounds": true,
+    "missing_qualifying_rows_match_5": true,
+    "official_team_points_exact": true,
+    "official_driver_points_exact": true
+  },
+  "counts": {
+    "total_rows": 506,
+    "distinct_rounds": 23,
+    "distinct_drivers": 25,
+    "distinct_teams": 11,
+    "pk_round_number": 506,
+    "pk_round_code": 506,
+    "pk_round_driver": 506,
+    "sprint_rows": 132,
+    "sprint_rounds": 6,
+    "missing_qual_rows": 5,
+    "classified_with_dnf": 10,
+    "dns_rows": 9,
+    "pit_lane_starts": 14
+  },
+  "team_points_diffs": {},
+  "driver_points_diffs": {},
+  "seat_changes": [
+    {
+      "driver": "Liam Lawson",
+      "team_count": 2,
+      "teams": "Red Bull Racing / Racing Bulls"
+    }
+  ]
+}

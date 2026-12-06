@@ -1,0 +1,26 @@
+driver,teams_driven,weekends_entered,eligible_starts,nonstarts,unclassified_starts,pit_lane_starts,median_grid_pos,median_finish_pos,median_places_gained,mean_places_gained,starts_outside_top10,outside_top10_to_top10,outside_top10_conversion_rate,eligible_gain_ranking,gain_rank_with_ties
+Sergio Perez,Cadillac,23,17,0.0,6.0,2.0,20.0,16.0,4.0,3.235294117647059,23.0,0.0,0.0,True,1
+Fernando Alonso,Aston Martin,23,15,0.0,8.0,3.0,18.0,16.0,3.0,2.533333333333333,22.0,3.0,0.13636363636363635,True,2
+Max Verstappen,Red Bull Racing,23,20,0.0,3.0,0.0,5.0,2.5,2.0,2.25,3.0,3.0,1.0,True,3
+Esteban Ocon,Haas F1 Team,18,17,0.0,1.0,0.0,15.0,13.0,2.0,1.588235294117647,18.0,3.0,0.16666666666666666,True,3
+Arvid Lindblad,Racing Bulls,23,18,1.0,4.0,0.0,10.0,10.0,1.5,1.9444444444444444,8.0,4.0,0.5,True,5
+Liam Lawson,Racing Bulls -> Red Bull Racing,23,22,0.0,1.0,2.0,10.0,8.0,1.0,1.7272727272727273,9.0,6.0,0.6666666666666666,True,6
+Carlos Sainz,Williams,23,21,0.0,2.0,0.0,15.0,15.0,1.0,1.5714285714285714,23.0,5.0,0.21739130434782608,True,6
+Franco Colapinto,Alpine,23,20,0.0,3.0,0.0,13.0,12.0,1.0,1.55,17.0,4.0,0.23529411764705882,True,6
+Valtteri Bottas,Cadillac,23,12,1.0,10.0,0.0,19.0,18.0,1.0,1.4166666666666667,22.0,0.0,0.0,True,6
+Gabriel Bortoleto,Audi,23,20,1.0,2.0,0.0,12.5,11.5,1.0,1.35,16.0,3.0,0.1875,True,6
+Oliver Bearman,Haas F1 Team,23,18,0.0,5.0,1.0,13.0,12.5,1.0,1.0555555555555556,20.0,3.0,0.15,True,6
+Nico Hulkenberg,Audi,23,19,1.0,3.0,0.0,12.0,11.0,1.0,0.8421052631578947,16.0,2.0,0.125,True,6
+Lando Norris,McLaren,23,19,1.0,3.0,0.0,5.0,4.0,1.0,0.7894736842105263,1.0,1.0,1.0,True,6
+Oscar Piastri,McLaren,23,20,2.0,1.0,0.0,6.5,5.0,1.0,0.7,2.0,1.0,0.5,True,6
+Isack Hadjar,Red Bull Racing,20,18,0.0,2.0,2.0,6.5,6.0,1.0,0.6666666666666666,3.0,2.0,0.6666666666666666,True,6
+Kimi Antonelli,Mercedes,23,23,0.0,0.0,0.0,2.0,2.0,1.0,0.5217391304347826,2.0,2.0,1.0,True,6
+Pierre Gasly,Alpine,23,21,0.0,2.0,0.0,11.0,10.0,1.0,0.19047619047619047,11.0,6.0,0.5454545454545454,True,6
+Alexander Albon,Williams,23,16,2.0,5.0,1.0,16.0,17.0,0.5,0.6875,20.0,2.0,0.1,True,18
+Lewis Hamilton,Ferrari,23,22,0.0,1.0,0.0,5.0,4.5,0.0,0.9090909090909091,2.0,2.0,1.0,True,19
+Charles Leclerc,Ferrari,23,21,0.0,2.0,0.0,4.0,4.0,0.0,-0.047619047619047616,1.0,1.0,1.0,True,19
+George Russell,Mercedes,23,21,0.0,2.0,0.0,2.0,4.0,-1.0,-1.0476190476190477,1.0,1.0,1.0,True,21
+Ryo Hirakawa,Haas F1 Team,1,1,0.0,0.0,0.0,18.0,10.0,8.0,8.0,1.0,1.0,1.0,False,
+Lance Stroll,Aston Martin,23,8,0.0,15.0,3.0,20.5,16.0,3.5,4.125,23.0,0.0,0.0,False,
+Yuki Tsunoda,Racing Bulls,3,3,0.0,0.0,0.0,15.0,11.0,1.0,2.3333333333333335,3.0,1.0,0.3333333333333333,False,
+Rafael Camara,Haas F1 Team,4,4,0.0,0.0,0.0,16.5,16.0,0.5,-1.25,4.0,0.0,0.0,False,

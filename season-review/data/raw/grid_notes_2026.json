@@ -1,0 +1,192 @@
+{
+  "season": 2026,
+  "generated_at_utc": "2026-12-06T22:12:50.001076+00:00",
+  "rounds": [
+    {
+      "round": 1,
+      "grand_prix": "Australia",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1279/australia/starting-grid",
+      "note": "Note - Stroll, Sainz and Verstappen given permission to start after failing to set a lap time within 107% of the fastest Q1 time in Qualifying.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 2,
+      "grand_prix": "China",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1280/china/starting-grid",
+      "note": "Note - Albon required to start from pit lane after car was modified under Parc Ferme conditions.",
+      "pit_lane_start_drivers": [
+        "Alexander Albon"
+      ]
+    },
+    {
+      "round": 3,
+      "grand_prix": "Japan",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1281/japan/starting-grid",
+      "note": "",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 4,
+      "grand_prix": "Miami",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1284/miami/starting-grid",
+      "note": "Note - Hadjar granted permisson to race after being disqualified from Qualifying. Required to start from the pit lane after use of additional power unit elements.",
+      "pit_lane_start_drivers": [
+        "Isack Hadjar"
+      ]
+    },
+    {
+      "round": 5,
+      "grand_prix": "Canada",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1285/canada/starting-grid",
+      "note": "Note - Stroll required to start from the pit lane after car was modified whilst under Parc Ferme conditions and additional power unit elements were used.",
+      "pit_lane_start_drivers": [
+        "Lance Stroll"
+      ]
+    },
+    {
+      "round": 6,
+      "grand_prix": "Monaco",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1286/monaco/starting-grid",
+      "note": "",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 7,
+      "grand_prix": "Barcelona-Catalunya",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1287/barcelona-catalunya/starting-grid",
+      "note": "Note - Alonso required to start from the pit lane after car was modified whilst under Parc Ferme conditions and additional power unit elements were used.",
+      "pit_lane_start_drivers": [
+        "Fernando Alonso"
+      ]
+    },
+    {
+      "round": 8,
+      "grand_prix": "Austria",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1288/austria/starting-grid",
+      "note": "",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 9,
+      "grand_prix": "Great Britain",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1289/great-britain/starting-grid",
+      "note": "Note - Gasly received a three-place penalty for impeding another driver in Qualifying. Stroll received a 10-place penalty for the use of additional power unit elements.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 10,
+      "grand_prix": "Belgium",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1290/belgium/starting-grid",
+      "note": "Note - Alonso and Hadjar required to start from the back of the grid after receiving 20- and 30-place penalties respectively for the use of multiple additional power unit elements. Stroll, Sainz and Norris each received a 10-place penalty for the use of additional power unit elements.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 11,
+      "grand_prix": "Hungary",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1291/hungary/starting-grid",
+      "note": "Note - Hamilton received a three-place penalty for impeding another driver in Qualifying. Antonelli received a three-place penalty for failing to slow for yellow flags in Qualifying. Perez required to start from the pit lane after car was modified under Parce Ferme conditions.",
+      "pit_lane_start_drivers": [
+        "Sergio Perez"
+      ]
+    },
+    {
+      "round": 12,
+      "grand_prix": "Netherlands",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1292/netherlands/starting-grid",
+      "note": "Note - Perez required to start from the pit lane after car was modified whilst under Parc Ferme conditions.",
+      "pit_lane_start_drivers": [
+        "Sergio Perez"
+      ]
+    },
+    {
+      "round": 13,
+      "grand_prix": "Italy",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1293/italy/starting-grid",
+      "note": "Note - Antonelli and Albon required to start from the back of the grid after using additional power unit elements. Piastri received a three-place penalty for impeding another driver during Qualifying. Alonso and Lawson required to start from the pit lane after using additional power unit elements and cars being modified under Parc Ferme conditions.",
+      "pit_lane_start_drivers": [
+        "Liam Lawson",
+        "Fernando Alonso"
+      ]
+    },
+    {
+      "round": 14,
+      "grand_prix": "Spain",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1294/spain/starting-grid",
+      "note": "Note - Bearman and Stroll permitted to race after failing to set a lap time in Qualifying. Stroll received a 40-place penalty for use of additional power unit elements. Sainz received a three-place penalty for impeding another driver during Qualifying. Bearman required to start from the pit lane after car was modified under Parc Ferme conditions and additional power unit elements used.",
+      "pit_lane_start_drivers": [
+        "Oliver Bearman"
+      ]
+    },
+    {
+      "round": 15,
+      "grand_prix": "Azerbaijan",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1295/azerbaijan/starting-grid",
+      "note": "Note - Alonso penalised 30 places for use of additional power unit elements. Stroll penalised 20 places for use of additional power unit elements. Sainz penalised five  places for failing to slow for yellow flags. Perez penalised three places for impeding another driver.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 16,
+      "grand_prix": "Bahrain",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1308/bahrain/starting-grid",
+      "note": "Note - Colapinto penalised five places for causing a collision at the previous round and a further 10 places for use of additional power unit element. Lindblad penalised 30 places for use of additional power unit elements. Hadjar penalised five places for use of additional power unit element.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 17,
+      "grand_prix": "Singapore",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1296/singapore/starting-grid",
+      "note": "Note - Russell penalised 60 places for use of additional power unit elements. Stroll required to start from the pit lane after car was modified whilst under Parc Ferme conditions. Alonso and Hadjar required to start from the pit lane after cars were modified whilst under Parc Ferme conditions and additional power unit elements were used. Hadjar permitted to start after failing to set a time in Qualifying.",
+      "pit_lane_start_drivers": [
+        "Isack Hadjar",
+        "Fernando Alonso",
+        "Lance Stroll"
+      ]
+    },
+    {
+      "round": 18,
+      "grand_prix": "United States",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1297/united-states/starting-grid",
+      "note": "Note - Lindblad penalised five places for use of additional power unit element. Colapinto penalised 10 places for use of additional power unit element. Bortoleto penalised 80 places for use of additional power unit elements. Stroll required to start from the pit lane after car was modified under Parc Ferme conditions and additional power unit elements were used.",
+      "pit_lane_start_drivers": [
+        "Lance Stroll"
+      ]
+    },
+    {
+      "round": 19,
+      "grand_prix": "Mexico",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1298/mexico/starting-grid",
+      "note": "Note - Verstappen was handed a one-place grid penalty for a collision in FP2. Bottas starts from the back of the grid after taking multiple new PU components. Lawson was handed a one-place grid penalty for a collision in FP2, and was disqualified from Qualifying for a technical breach of the rules. He starts from the pit lane after taking new PU components and changing his set-up under parc ferme conditions.",
+      "pit_lane_start_drivers": [
+        "Liam Lawson"
+      ]
+    },
+    {
+      "round": 20,
+      "grand_prix": "Brazil",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1299/brazil/starting-grid",
+      "note": "Note - Russell penalised five places for use of additional power unit element. Verstappen and Perez each penalised 30 places for use of additional power unit elements. Leclerc penalised 10 places for use of additional power unit element. Hamilton penalised 75 places for use of additional power unit elements. Lindblad and Bortoleto each penalised 10 places for use of additional power unit elements.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 21,
+      "grand_prix": "Las Vegas",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1300/las-vegas/starting-grid",
+      "note": "Note - Sainz penalised 10 places for use of additional power unit element. Stroll penalised 10 places for use of additional power unit elements. Antonelli penalised five places for use of additional power unit element. Bearman penalised 35 places for use of additional power unit elements. Piastri penalised 10 places for use of additional power unit element. Bearman permitted to start after failing to set a Qualifying lap time within the 107% requirement.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 22,
+      "grand_prix": "Qatar",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1301/qatar/starting-grid",
+      "note": "Note - Perez penalised five places for causing a collision at the previous round. Camara penalised three places for impeding in Qualifying.",
+      "pit_lane_start_drivers": []
+    },
+    {
+      "round": 23,
+      "grand_prix": "Abu Dhabi",
+      "grid_source": "https://www.formula1.com/en/results/2026/races/1302/abu-dhabi/starting-grid",
+      "note": "",
+      "pit_lane_start_drivers": []
+    }
+  ]
+}

@@ -9,6 +9,14 @@ The first notebook targets the **2026 Barcelona-Catalunya Grand Prix
 (June 12-14, 2026)**. It automatically refreshes available sessions, so FP3,
 qualifying, and race results are picked up after they are published.
 
+## 2026 Season Review & Streamlit Website
+
+See [`season-review/README.md`](season-review/README.md) for the complete 23-Grand-Prix 2026 season review (DuckDB SQL rankings, leave-one-GP-out checks, Red Bull vs. McLaren 485–484 fight, chronological top-10 backtest, standalone HTML report, and Streamlit web app):
+
+- **Streamlit App:** `streamlit run season-review/app.py` (main file path for Streamlit Community Cloud: `season-review/app.py`)
+- **Standalone HTML Report:** [`season-review/report/f1_2026_season_review.html`](season-review/report/f1_2026_season_review.html)
+- **Full Pipeline CLI:** `cd season-review && python -m src.cli all`
+
 ## Notebook
 
 Open `f1_weekend_predictions.ipynb` in VS Code, then:
