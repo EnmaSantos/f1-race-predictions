@@ -1,12 +1,13 @@
-"""Story-driven Streamlit case study website for the 2026 Formula 1 Season Review."""
+"""Interactive 2026 Formula 1 season review."""
 
 from __future__ import annotations
 
-import json
+from html import escape
 from pathlib import Path
 import sys
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 SEASON_REVIEW_DIR = Path(__file__).resolve().parent
@@ -19,554 +20,498 @@ from src.charts import (
     build_driver_explorer_figure,
     build_team_explorer_figure,
 )
-from src.config import (
-    DUCKDB_PATH,
-    MANIFEST_PATH,
-    RAW_CSV_PATH,
-    REPORT_HTML_PATH,
-    SQL_DIR,
-)
+from src.config import DUCKDB_PATH, RAW_CSV_PATH, SQL_DIR, TOTAL_ROUNDS
 from src.ingest import run_ingestion
 from src.modeling import run_modeling_backtest
+from src.report import render_html_report
 
 st.set_page_config(
-    page_title="2026 F1 Season Case Study | Enmanuel De Los Santos",
+    page_title="2026 F1 Season Review | Enmanuel De Los Santos",
     page_icon="🏁",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
-
-st.markdown(
-    """
-    <style>
-      .stApp { background-color: #f8fafc; color: #0f172a; }
-      .block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1180px; }
-      .story-hero {
-        background: linear-gradient(135deg, #0b1214 0%, #111b1d 55%, #16352f 100%);
-        color: #f4f7f1;
-        padding: 2.2rem 2.2rem 1.8rem;
-        border-radius: 14px;
-        border-bottom: 4px solid #5be0b6;
-        margin-bottom: 1.5rem;
-      }
-      .story-kicker {
-        font-family: 'SFMono-Regular', Consolas, monospace;
-        font-size: 0.76rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #5be0b6;
-        margin-bottom: 0.55rem;
-      }
-      .story-hero h1 {
-        color: #f4f7f1;
-        font-size: 2.15rem;
-        line-height: 1.15;
-        margin: 0 0 0.75rem 0;
-      }
-      .story-hero p {
-        color: #d2ded9;
-        font-size: 1.04rem;
-        line-height: 1.65;
-        max-width: 78ch;
-        margin: 0;
-      }
-      .act-header {
-        margin-top: 2rem;
-        padding-top: 1.25rem;
-        border-top: 2px solid #cbd5e1;
-      }
-      .act-kicker {
-        font-family: 'SFMono-Regular', Consolas, monospace;
-        font-size: 0.74rem;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-        color: #1d4ed8;
-        font-weight: 700;
-      }
-      .prose-lead {
-        font-size: 1.03rem;
-        line-height: 1.72;
-        color: #1e293b;
-        max-width: 82ch;
-      }
-      .finding-box {
-        background: #eff6ff;
-        border-left: 4px solid #1d4ed8;
-        padding: 0.85rem 1.1rem;
-        border-radius: 0 8px 8px 0;
-        margin: 0.75rem 0 1.15rem;
-        color: #0f172a;
-        line-height: 1.6;
-      }
-      .caveat-box {
-        background: #fef3c7;
-        border-left: 4px solid #d97706;
-        padding: 0.7rem 1rem;
-        border-radius: 0 8px 8px 0;
-        margin: 0.65rem 0 1.15rem;
-        font-size: 0.92rem;
-        color: #78350f;
-        line-height: 1.55;
-      }
-      .quote-box {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-left: 4px solid #047857;
-        border-radius: 8px;
-        padding: 0.9rem 1.15rem;
-        margin: 0.75rem 0 1.15rem;
-        color: #0f172a;
-        font-size: 0.96rem;
-        line-height: 1.6;
-      }
-      div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 0.75rem 1rem;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-      }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+st.html(SEASON_REVIEW_DIR / "dashboard.css")
 
 
-@st.cache_data(show_spinner="Loading validated 2026 F1 database and models...")
-def load_season_bundle():
-    """Load validated DuckDB analytics, modeling backtest, and shared Plotly figures."""
+@st.cache_data(show_spinner="Loading the 2026 season…")
+def load_season():
     if not DUCKDB_PATH.exists():
         run_ingestion()
     analytics = run_analytics()
     modeling = run_modeling_backtest()
-    figures = build_all_season_figures(analytics, modeling)
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8")) if MANIFEST_PATH.exists() else {}
-    return analytics, modeling, figures, manifest
+    return analytics, modeling, build_all_season_figures(analytics, modeling)
 
 
-analytics, modeling, figures, manifest = load_season_bundle()
-msum = modeling["summary"]
-clean_df = analytics["driver_weekend_clean"]
+analytics, modeling, figures = load_season()
+entries = analytics["driver_weekend_clean"]
+team_standings = analytics["constructor_standings"].sort_values("constructor_rank")
+driver_standings = analytics["driver_standings"].sort_values("championship_rank")
+team_pace = analytics["team_q1_improvement"]
+driver_pace = analytics["driver_q1_improvement"]
+team_names = team_standings["team"].tolist()
+driver_names = sorted(driver_standings["driver"].tolist())
 
 
-def render_hero() -> None:
-    st.markdown(
-        """
-        <div class="story-hero">
-          <div class="story-kicker">DATA SCIENCE CASE STUDY · 2026 FORMULA 1 WORLD CHAMPIONSHIP · ENMASANTOS.DEV</div>
-          <h1>Who Got Faster, Who Delivered Consistently, and When Did the Championship Change?</h1>
-          <p>
-            By Sunday night in Abu Dhabi, a single championship point separated Red Bull Racing (485) from McLaren (484).
-            On the surface, it looked like a finale decided on the final lap. Underneath the surface, 506 driver-weekend
-            records across 23 Grands Prix and 6 Sprints tell a much richer story: why raw qualifying gains fooled the standings,
-            how Sprints masked a Sunday pace shift, and how three-race form cut pre-race prediction error when penalties scrambled the grid.
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+def stats(*cards: tuple[str, str, str]) -> None:
+    content = "".join(
+        '<div class="stat-card">'
+        f"<span>{escape(label)}</span><strong>{escape(value)}</strong><small>{escape(detail)}</small></div>"
+        for label, value, detail in cards
     )
-    c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Drivers' Title", "Kimi Antonelli", "442 pts · 10 GP wins")
-    c2.metric("Constructors' Title", "Mercedes", "736 pts · 13 GP wins")
-    c3.metric("P3 Margin", "485 vs 484", "Red Bull +1 in Abu Dhabi")
-    c4.metric("Top Q1 Gain", "Aston Martin", "+0.442 pp/10 (23/23 LOO)")
-    c5.metric("Top Sunday Surge", "Red Bull Racing", "+9.55 pts/10 (23/23 LOO)")
-    c6.metric("Model Brier", f"{msum['mean_brier_grid_plus_form']:.4f}", f"{msum['overall_diff_form_minus_grid']:+.4f} vs Grid-Only")
+    st.html(f'<div class="stat-grid">{content}</div>')
 
 
-def render_act_1() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT I · THE DATA FOUNDATION</span></div>', unsafe_allow_html=True)
-    st.header("506 Driver-Weekends, Four Hidden Traps, and Zero-Diff Verification")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        A team principal reviewing a full championship cannot trust summary tables that blur Sprint points into Grand Prix
-        averages, confuse a retirement with a checkered flag, or let one wet qualifying lap skew an entire season trend.
-        Before ranking a single team or driver, we ingested all <strong>506 driver-weekend records</strong> (23 Grands Prix,
-        25 drivers, 11 constructors, and 132 Sprint appearances) into <strong>DuckDB</strong> and verified zero cell-level
-        discrepancies against Formula1.com's official tables and FastF1's 2026 schedule.
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    t1, t2, t3, t4 = st.columns(4)
-    t1.metric("Missing Qualifying Rows", "5", "Aus (VER, SAI, STR) · Spain (BEA, STR)")
-    t2.metric("Numeric Pos + DNF", "10", "Classified P15–P20 despite retiring")
-    t3.metric("Official Pit-Lane Starts", "14", "Extracted from FIA/F1 grid footnotes")
-    t4.metric("Mid-Season Seat Changes", "2 Garages", "Red Bull/VCARB (R12–14) · Haas (R19–23)")
+def table(
+    frame: pd.DataFrame,
+    columns: dict[str, str | tuple[str, str]],
+    label: str,
+    *,
+    compact: bool = False,
+) -> None:
+    """Render a readable view of the selected columns, with labels in each mobile row."""
+    if frame.empty:
+        st.caption("No results for this selection.")
+        return
 
-    st.markdown(
-        "<div class='quote-box'><strong>Why SQL flags come first:</strong> Ten entries in 2026—including Charles Leclerc (P15 DNF) and Kimi Antonelli (P16 DNF) in Barcelona—received a numeric classification despite retiring late. Keeping raw text untouched while exposing separate boolean flags (<code>is_classified</code>, <code>took_flag</code>, <code>is_retirement</code>, <code>is_dns</code>, <code>is_pit_lane_start</code>) ensures reliability and consistency analyses never conflate finishing late with taking the checkered flag.</div>",
-        unsafe_allow_html=True,
-    )
-
-    with st.expander("Inspect the 14 official pit-lane starts & 10 numeric-classification DNFs"):
-        c_left, c_right = st.columns(2)
-        with c_left:
-            st.caption("Official Pit-Lane Starts (parsed from Formula1.com grid notes)")
-            st.dataframe(
-                clean_df[clean_df["is_pit_lane_start"]][
-                    ["round_num", "grand_prix", "driver", "team", "grid_position_num", "race_classification_raw", "race_time_gap_or_status"]
-                ].sort_values(["round_num", "grid_position_num"]),
-                width="stretch",
-                hide_index=True,
-            )
-        with c_right:
-            st.caption("Classified Entries That Still Recorded DNF")
-            st.dataframe(
-                clean_df[clean_df["is_classified"] & clean_df["is_retirement"]][
-                    ["round_num", "grand_prix", "driver", "team", "race_classification_raw", "race_laps_int", "race_time_gap_or_status"]
-                ].sort_values("round_num"),
-                width="stretch",
-                hide_index=True,
-            )
-
-    col_a, col_b = st.columns(2)
-    with col_a:
-        st.plotly_chart(figures["constructor_cumulative"], width="stretch", theme=None)
-    with col_b:
-        st.plotly_chart(figures["constructor_split"], width="stretch", theme=None)
-
-
-def render_act_2() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT II · THE QUALIFYING ILLUSION</span></div>', unsafe_allow_html=True)
-    st.header("Why Closing the Qualifying Gap Didn't Guarantee Sunday Points")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        To measure true one-lap improvement without letting Oliver Bearman's +14.09% outlier lap in Las Vegas distort a linear regression,
-        we computed each car's Q1 percentage gap to the round's fastest Q1 time and fit a <strong>Theil–Sen median pairwise slope</strong>
-        across all eligible weekends (requiring at least 15 appearances spanning all three thirds of the 23-race calendar).
-        The result exposes a striking split between <em>getting closer to the front</em> and <em>scoring on Sundays</em>.
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        "<div class='finding-box'><strong>Finding:</strong> <strong>Aston Martin</strong> improved fastest in Q1 (<strong>+0.442 pp closed per 10 rounds</strong>, shrinking from 3.36% in T1 to 2.36% in T3; <strong>23/23 LOO</strong>), with <strong>Fernando Alonso (+0.587)</strong> and <strong>Lance Stroll (+0.489)</strong> moving in tandem (+0.004 pp/10 teammate delta—a textbook car gain). Yet Aston Martin scored only <strong>7 points</strong> all year (0.00 pts/10 slope) because 2.36% off P1 still kept them outside Q3. Meanwhile, <strong>Red Bull Racing</strong> (#2 in Q1 closure at +0.129 pp/10) led all teams on Sundays at <strong>+9.55 GP points per 10 rounds</strong> (23/23 LOO).</div>",
-        unsafe_allow_html=True,
-    )
-
-    tab_q1, tab_drv, tab_sun = st.tabs(["Team Q1 Trajectories", "Driver vs. Teammate Q1 Gain", "Sunday Pace vs. Qualifying"])
-    with tab_q1:
-        st.plotly_chart(figures["team_q1_trend"], width="stretch", theme=None)
-        st.dataframe(analytics["team_q1_improvement"], width="stretch", hide_index=True)
-    with tab_drv:
-        st.plotly_chart(figures["driver_vs_teammate_gain"], width="stretch", theme=None)
-        st.dataframe(analytics["driver_q1_improvement"], width="stretch", hide_index=True)
-    with tab_sun:
-        st.plotly_chart(figures["team_sunday_comparison"], width="stretch", theme=None)
-        st.dataframe(
-            analytics["team_q1_improvement"][
-                ["team", "gp_points_total", "sprint_points_total", "gp_pts_gain_10", "sunday_pos_gain_10", "q1_closed_pp10"]
-            ].sort_values("gp_pts_gain_10", ascending=False),
-            width="stretch",
-            hide_index=True,
-        )
-
-
-def render_act_3() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT III · THE 485–484 HEIST</span></div>', unsafe_allow_html=True)
-    st.header("How McLaren's Sprints Built an 83-Point Cushion—and How Red Bull Erased It")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        On paper, Abu Dhabi decided third place: Red Bull Racing outscored McLaren 29–28 to win 485–484.
-        When we separate Grand Prix Sundays from the six Sprint Saturdays, the real turning point appears much earlier.
-        McLaren scored <strong>54 Sprint points to Red Bull's 20</strong> (+34 Sprint edge) and raced out to an <strong>83-point lead</strong>
-        after Round 13 (Italy). Then came Baku.
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    f1, f2, f3, f4 = st.columns(4)
-    f1.metric("McLaren Peak Lead", "+83 pts", "After Round 13 (Italy: 287–204)")
-    f2.metric("Sprint Points Split", "54 – 20", "McLaren +34 across 6 Sprints")
-    f3.metric("Red Bull R15–R19 Surge", "144 GP pts", "Baku +33 swing · 28.8 pts/race")
-    f4.metric("Sunday GP Points Total", "465 – 430", "Red Bull +35 on Sundays overall")
-
-    st.markdown(
-        "<div class='finding-box'><strong>The Turning Point (R15–R19):</strong> At Azerbaijan (R15), Oscar Piastri locked up into the Turn 1 escape road after a Safety Car restart while Lando Norris retired in a Turn 1 collision with Alpine—leaving McLaren on <strong>0 points</strong> while Verstappen (P2) and Hadjar (P3) scored 33. Across R15–R19, Red Bull strung together 144 GP points (+8.58/race above its season average), caught McLaren in Austin (355–355), took its first lead in Mexico (+17), survived a Las Vegas/Qatar counterpunch (456–456 tie), and sealed third by 1 point in Abu Dhabi.</div>",
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(figures["highlight_constructors_fight"], width="stretch", theme=None)
-
-    with st.expander("Explore round-by-round Red Bull vs. McLaren swings & peak 5-GP stretches"):
-        st.plotly_chart(figures["highlight_best_5gp"], width="stretch", theme=None)
-        c1, c2 = st.columns(2)
-        with c1:
-            st.caption("Red Bull vs. McLaren Weekend Ledger")
-            st.dataframe(analytics["constructors_fight_rb_mclaren"], width="stretch", hide_index=True)
-        with c2:
-            st.caption("Best 5-Consecutive-GP Windows (GP Points Only)")
-            st.dataframe(
-                analytics["best_5gp_stretches"].sort_values(["entity_type", "window_5gp_points"], ascending=[True, False]),
-                width="stretch",
-                hide_index=True,
-            )
-
-
-def render_act_4() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT IV · CONSISTENCY & LOST POINTS</span></div>', unsafe_allow_html=True)
-    st.header("Steady Midfielders, Deceptive IQRs, and 56 Missed Top-10 Opportunities")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        Consistency looks straightforward until retirements hide behind classified finishes. <strong>Nico Hulkenberg</strong> posted
-        the tightest race-finish IQR in 2026 (<strong>1.50</strong> around P11 across 19 classifications; <strong>23/23 LOO</strong>),
-        narrowly beating world champion <strong>Kimi Antonelli (2.00</strong> around P2). Over one lap, <strong>Lewis Hamilton</strong>
-        had the narrowest Q1 spread (<strong>0.336 pp</strong>, 21/23 LOO). Yet <strong>Valtteri Bottas</strong>'s seemingly tight
-        3.00 race IQR comes from just 12 classified finishes and <strong>11 DNFs</strong> in 22 starts.
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    tab_c, tab_g, tab_m = st.tabs(["Consistency Matrix", "Ground Gained by Starting Band", "56 Missed Top-10 Starts"])
-    with tab_c:
-        st.plotly_chart(figures["consistency_matrix"], width="stretch", theme=None)
-        st.dataframe(analytics["driver_consistency"], width="stretch", hide_index=True)
-    with tab_g:
-        st.markdown(
-            "<div class='finding-box'><strong>Starting-Band Context:</strong> Regular backmarker <strong>Sergio Perez</strong> gained the most places per start (+4.0 median, P20 → P16) but converted 0 of 23 starts into points. Front-runner <strong>Max Verstappen</strong> (+2.0 median) converted <strong>3 of 3</strong> starts outside the top 10 into top-10 finishes, while <strong>Liam Lawson (6/9 = 66.7%)</strong> and <strong>Pierre Gasly (6/11 = 54.5%)</strong> led total outside-top-10 recoveries.</div>",
-            unsafe_allow_html=True,
-        )
-        st.plotly_chart(figures["ground_gained_bands"], width="stretch", theme=None)
-        st.dataframe(analytics["driver_ground_gained"], width="stretch", hide_index=True)
-    with tab_m:
-        st.markdown(
-            "<div class='finding-box'><strong>Verified Causes:</strong> Across 230 top-10 grid slots, <strong>56</strong> scored zero Sunday points (26 classified outside P10, 26 DNFs, 4 DNSs). Rookie <strong>Arvid Lindblad</strong> lost 8 of 15 top-10 starts (Canada DNS, Vegas SC spin, Qatar Lap 1 damage with Lawson, Abu Dhabi Lap 1 collision with Gasly); title contenders lost major points to Australia/China DNS &amp; Hungary gearbox (Piastri), Monaco PU &amp; Silverstone DRS (Verstappen), and Canada battery &amp; Bahrain PU failures (Russell).</div>",
-            unsafe_allow_html=True,
-        )
-        st.plotly_chart(figures["highlight_missed_t10"], width="stretch", theme=None)
-        st.dataframe(analytics["missed_top10_opportunities"], width="stretch", hide_index=True)
-
-
-def render_act_5() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT V · TEAMMATE BATTLES & SEAT SWAPS</span></div>', unsafe_allow_html=True)
-    st.header("Russell's Q1 Surge vs. Antonelli's Sunday Control—and Two Mid-Season Swaps")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        Evaluating teammates required splitting every seat change into its own stint sample. At Mercedes,
-        <strong>George Russell</strong> authored the largest Q1 turnaround on the grid (<strong>+0.266 pp/10 rounds</strong> vs.
-        <strong>Kimi Antonelli</strong>, turning a +0.225% T1 deficit into a -0.214% T3 edge and winning 9 of the last 12 Q1 duels).
-        Yet Antonelli still claimed final qualifying head-to-head (<strong>13–10</strong>) and dominated Sundays (<strong>15–6</strong>),
-        underscoring why Q1 speed and race-day execution must be tracked together.
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(figures["highlight_teammate_turnaround"], width="stretch", theme=None)
-    st.dataframe(analytics["teammate_q1_trends"], width="stretch", hide_index=True)
-
-
-def render_act_6() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT VI · PREDICTIVE MODELING FOR NYTKM</span></div>', unsafe_allow_html=True)
-    st.header("Teaching a Pre-Race Model What Starting Grid Penalties Hide")
-    st.markdown(
-        """
-        <p class="prose-lead">
-        Once the official starting grid is published, do the preceding three Grands Prix still help forecast a top-ten finish?
-        Using <strong>Rounds 1–8</strong> as the initial training window and expanding chronologically through <strong>Rounds 9–23</strong>
-        (330 out-of-sample starts, with all imputation and scaling fit strictly on prior rounds), adding driver prior-3-GP
-        top-10 rate and team prior-3-GP Q1 gap beat the grid-only logistic baseline in <strong>12 of 15 weekends</strong>
-        (mean Brier <strong>0.1374 vs. 0.1570</strong>, <strong>-0.0196</strong>).
-        </p>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        "<div class='finding-box'><strong>Brazil Spotlight (-0.1120 Brier Improvement):</strong> In Round 20 (Brazil), 30- and 75-place PU penalties pushed Max Verstappen (P21) and Lewis Hamilton (P20) to the back row. The grid-only model gave them 7.8% and 9.6% odds of scoring points; the recent-form model gave them 37.1% and 46.4% as they recovered to P2 and P9. Conversely, in Round 12 (Netherlands), confident prior form slightly hurt (+0.0240) when P7 starter Verstappen crashed on Lap 1.</div>",
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(figures["modeling_brier"], width="stretch", theme=None)
-
-    preds_df = modeling["predictions"]
-    eval_df = modeling["weekend_eval"]
-    rnd_options = ["Biggest Form Wins & Misses (Top 15)", "All Test Starts (330 rows)"] + [
-        f"R{int(r.round_num)} {r.grand_prix}" for r in eval_df.itertuples(index=False)
+    specs = [
+        (spec, "") if isinstance(spec, str) else spec
+        for spec in columns.values()
     ]
-    sel_rnd = st.selectbox("Inspect Chronological Out-of-Sample Predictions", rnd_options)
-    if sel_rnd == "Biggest Form Wins & Misses (Top 15)":
-        view_df = pd.concat(
-            [
-                preds_df.sort_values("brier_improvement_form_over_grid", ascending=False).head(10),
-                preds_df.sort_values("brier_improvement_form_over_grid", ascending=True).head(5),
-            ],
-            ignore_index=True,
-        )
-    elif sel_rnd == "All Test Starts (330 rows)":
-        view_df = preds_df.sort_values(["round_num", "grid_position_num"])
-    else:
-        r_num = int(sel_rnd.split()[0][1:])
-        view_df = preds_df[preds_df["round_num"] == r_num].sort_values("grid_position_num")
+    headers = "".join(
+        f'<th scope="col" role="columnheader" class="{"numeric" if fmt else ""}">{escape(name)}</th>'
+        for name, fmt in specs
+    )
+    rows = []
+    for row in frame[list(columns)].itertuples(index=False, name=None):
+        cells = []
+        for value, (name, fmt) in zip(row, specs):
+            if pd.isna(value):
+                value_text = "—"
+            elif isinstance(value, bool):
+                value_text = "Yes" if value else "No"
+            else:
+                value_text = format(value, fmt)
+            cells.append(
+                f'<td role="cell" class="{"numeric" if fmt else ""}">'
+                f'<span class="dashboard-cell-label" aria-hidden="true">{escape(name)}</span>'
+                f"{escape(value_text)}</td>"
+            )
+        rows.append(f'<tr role="row">{"".join(cells)}</tr>')
 
-    st.dataframe(
-        view_df[
-            [
-                "round_num",
-                "grand_prix",
-                "driver",
-                "team",
-                "grid_position_num",
-                "race_classification_raw",
-                "prior3_driver_top10_rate",
-                "prior3_team_q1_gap_pct",
-                "prob_top10_grid_only",
-                "prob_top10_grid_plus_form",
-                "actual_top10",
-                "brier_improvement_form_over_grid",
-            ]
-        ],
-        width="stretch",
-        hide_index=True,
+    style = "dashboard-table" if compact else "dashboard-table is-detailed"
+    st.html(
+        f'<table class="{style}" role="table" aria-label="{escape(label)}">'
+        f'<thead role="rowgroup"><tr role="row">{headers}</tr></thead>'
+        f'<tbody role="rowgroup">{"".join(rows)}</tbody></table>'
     )
 
 
-def render_act_7() -> None:
-    st.markdown('<div class="act-header"><span class="act-kicker">ACT VII · EXPLORER, ROBUSTNESS AUDIT & WALKTHROUGH</span></div>', unsafe_allow_html=True)
-    st.header("Explore Any Driver or Constructor, Audit Robustness, and Read the SQL")
-
-    mode = st.segmented_control("Explorer Mode", ["Driver", "Constructor"], default="Driver") or "Driver"
-    if mode == "Driver":
-        drivers = sorted(clean_df["driver"].unique().tolist())
-        col_sel1, col_sel2 = st.columns(2)
-        drv = col_sel1.selectbox("Select Driver (25)", drivers, index=drivers.index("George Russell"))
-        cmp_opts = ["AUTO", "NONE"] + drivers
-        cmp_mode = col_sel2.selectbox(
-            "Compare Against",
-            cmp_opts,
-            format_func=lambda x: "Auto (Weekend Teammate)" if x == "AUTO" else ("None" if x == "NONE" else x),
-        )
-        d_stand = analytics["driver_standings"].set_index("driver").loc[drv]
-        d_q1 = analytics["driver_q1_improvement"].set_index("driver").loc[drv]
-        d_cons = analytics["driver_consistency"].set_index("driver").loc[drv]
-
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Championship", f"P{int(d_stand['championship_rank'])} · {int(d_stand['total_points'])} pts", f"GP {int(d_stand['gp_points'])} + Sprint {int(d_stand['sprint_points'])}")
-        slope_str = f"{d_q1['q1_closed_pp10']:+.3f}" if pd.notna(d_q1["q1_closed_pp10"]) else "—"
-        k2.metric("Q1 Slope (pp/10)", slope_str, f"n={int(d_q1['n_q1_valid'])} ({'Eligible' if d_q1['eligible_award'] else 'Short stint'})")
-        k3.metric("Consistency (IQR)", f"Race {d_cons['race_pos_iqr']:.2f}" if pd.notna(d_cons["race_pos_iqr"]) else "—", f"Q1 IQR {d_cons['q1_gap_iqr']:.3f}" if pd.notna(d_cons["q1_gap_iqr"]) else "—")
-        k4.metric("Wins / Podiums / DNFs", f"{int(d_stand['gp_wins'])}W · {int(d_stand['gp_podiums'])}P · {int(d_stand['retirements'])} DNF", f"DNS: {int(d_stand['nonstarts'])}")
-
-        st.plotly_chart(build_driver_explorer_figure(clean_df, drv, cmp_mode), width="stretch", theme=None)
-        st.dataframe(
-            clean_df[clean_df["driver"] == drv][
-                [
-                    "round_num",
-                    "grand_prix",
-                    "team",
-                    "qualifying_position_raw",
-                    "q1_raw",
-                    "q1_gap_pct",
-                    "grid_position_num",
-                    "is_pit_lane_start",
-                    "race_classification_raw",
-                    "race_time_gap_or_status",
-                    "race_points_num",
-                    "sprint_classification_raw",
-                    "sprint_points_num",
-                ]
-            ].sort_values("round_num"),
-            width="stretch",
-            hide_index=True,
-        )
-    else:
-        teams = analytics["constructor_standings"]["team"].tolist()
-        team = st.selectbox("Select Constructor (11)", teams, index=teams.index("Red Bull Racing"))
-        c_stand = analytics["constructor_standings"].set_index("team").loc[team]
-        t_q1 = analytics["team_q1_improvement"].set_index("team").loc[team]
-
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Constructor Standings", f"P{int(c_stand['constructor_rank'])} · {int(c_stand['total_points'])} pts", f"GP {int(c_stand['gp_points'])} + Sprint {int(c_stand['sprint_points'])}")
-        k2.metric("Q1 Pace Slope", f"{t_q1['q1_closed_pp10']:+.3f} pp/10", f"GP pts slope: {t_q1['gp_pts_gain_10']:+.2f}/10")
-        k3.metric("Poles / Wins / Podiums", f"{int(c_stand['poles'])} · {int(c_stand['gp_wins'])} · {int(c_stand['gp_podiums'])}", f"DNFs: {int(c_stand['retirements'])}")
-
-        st.plotly_chart(build_team_explorer_figure(analytics["team_sunday_trends"], team), width="stretch", theme=None)
-        st.dataframe(
-            clean_df[clean_df["team"] == team][
-                ["round_num", "grand_prix", "driver", "qualifying_position_raw", "q1_gap_pct", "grid_position_num", "is_pit_lane_start", "race_classification_raw", "race_time_gap_or_status", "race_points_num", "sprint_points_num"]
-            ].sort_values(["round_num", "grid_position_num"]),
-            width="stretch",
-            hide_index=True,
+def chart(figure: go.Figure, title: str, caption: str = "") -> None:
+    """Keep chart titles in the page flow so they wrap at any width."""
+    figure = go.Figure(figure)
+    figure.update_layout(
+        title_text=None,
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font={"family": "Inter, system-ui, sans-serif", "size": 12, "color": "#35445a"},
+        margin={"l": 46, "r": 16, "t": 26, "b": 52, "autoexpand": True},
+        legend={"orientation": "h", "x": 0, "xanchor": "left", "y": -0.17, "yanchor": "top"},
+        hoverlabel={"font_size": 12, "namelength": -1},
+    )
+    figure.update_annotations(font_size=12, font_color="#35445a")
+    for axis in (*figure.select_xaxes(), *figure.select_yaxes()):
+        axis.update(automargin=True, gridcolor="#e9edf3", tickfont_size=11, title_font_size=11)
+    for axis in figure.select_xaxes():
+        if axis.title.text == "Round":
+            axis.update(tickmode="linear", tick0=1, dtick=4, tickangle=0)
+    with st.container(border=True):
+        st.subheader(title)
+        if caption:
+            st.caption(caption)
+        st.plotly_chart(
+            figure,
+            theme=None,
+            config={"displaylogo": False, "scrollZoom": False},
+            alt=title,
         )
 
-    st.subheader("Leave-One-GP-Out Robustness Audit (23 Iterations per Ranking)")
-    st.dataframe(analytics["leave_one_gp_out_checks"], width="stretch", hide_index=True)
 
-    st.subheader("90-Second Interview Walkthrough")
-    st.info(
-        "One of the clearest stories in our 2026 review is why qualifying speed alone didn't predict Sunday success—and how Red Bull beat McLaren by 1 point (485–484). "
-        "Using DuckDB SQL across all 506 records and Theil–Sen slopes across all three thirds of the calendar, Aston Martin closed the most Q1 gap (+0.44 pp/10) yet scored 7 points total. "
-        "Meanwhile McLaren led by 83 points after Italy largely via Sprints (54–20), before Red Bull surged 144 GP points across R15–R19 and outscored McLaren 465–430 on Sundays. "
-        "Every headline winner held first in 23/23 leave-one-GP-out checks (21/23 for Q1 consistency), and a strict chronological backtest over Rounds 9–23 cut mean Brier error from 0.1570 to 0.1374."
+def selection(label: str, options: list[str], *, key: str) -> str:
+    return st.segmented_control(label, options, default=options[0], required=True, key=key)
+
+
+def overview() -> None:
+    st.html(
+        """
+        <div class="season-hero">
+          <h1>2026 F1 Season Review</h1>
+          <p>How qualifying pace, race consistency, and a one-point fight for third shaped the season.</p>
+          <p class="season-byline">Enmanuel De Los Santos · 23 Grands Prix · 6 Sprints</p>
+        </div>
+        """
+    )
+    champion = driver_standings.iloc[0]
+    winner = team_standings.iloc[0]
+    stats(
+        ("Drivers’ champion", champion.driver, f"{champion.total_points:.0f} points · {champion.gp_wins} GP wins"),
+        ("Constructors’ champion", winner.team, f"{winner.total_points:.0f} points · {winner.gp_wins} GP wins"),
+        ("Fight for third", "485–484", "Red Bull Racing edged McLaren in Abu Dhabi"),
     )
 
-    with st.expander("DuckDB SQL Views & Limitations"):
+    st.header("The championship by round")
+    selected_teams = st.multiselect(
+        "Teams to compare", team_names, default=team_names[:4], max_selections=4,
+        help="Choose up to four teams. Points include Grands Prix and Sprints.",
+    )
+    cumulative = figures["constructor_cumulative"]
+    if selected_teams:
+        selected_traces = [trace for trace in cumulative.data if trace.name in selected_teams]
+        chart(go.Figure(data=selected_traces, layout=cumulative.layout), "Cumulative constructor points")
+    else:
+        st.info("Choose a team to show its season points.")
+
+    standing_type = selection("Standings", ["Constructors", "Drivers"], key="standings_type")
+    point_columns = {"gp_points": ("GP", ".0f"), "sprint_points": ("Sprint", ".0f"), "total_points": ("Total", ".0f")}
+    if standing_type == "Constructors":
+        table(team_standings, {"team": "Team", **point_columns}, "Final constructor standings", compact=True)
+    else:
+        table(driver_standings, {"driver": "Driver", **point_columns}, "Final driver standings", compact=True)
+
+
+def pace() -> None:
+    st.title("Who got faster?")
+    st.markdown(
+        "**Aston Martin** closed the most ground in Q1, gaining **0.442 percentage points per 10 rounds** "
+        "on the fastest car and scoring seven points across the season. **Red Bull** improved most on race day, "
+        "with its Grand Prix points trend rising by **9.55 points per 10 rounds**."
+    )
+    view = selection("Pace measure", ["Teams", "Drivers", "Race results"], key="pace_view")
+    if view == "Teams":
+        selected_teams = st.multiselect(
+            "Teams to compare", team_names,
+            default=["Aston Martin", "Red Bull Racing", "McLaren"], max_selections=4,
+            key="pace_teams",
+        )
+        trend = figures["team_q1_trend"]
+        traces = [trace for trace in trend.data if trace.legendgroup in selected_teams]
+        if traces:
+            selected = go.Figure(data=traces, layout=trend.layout)
+            selected.update_traces(visible=True)
+            for trace in selected.data:
+                if trace.showlegend is not False:
+                    trace.name = trace.legendgroup
+            chart(selected, "Qualifying gap to the fastest Q1 lap", "Dots show each race weekend. Lines show the Theil–Sen trend.")
+        else:
+            st.info("Choose a team to show its qualifying trend.")
+        table(team_pace, {
+            "team": "Team", "q1_closed_pp10": ("Gap closed (pp)", "+.3f"),
+            "t1_q1_gap": ("Early gap (%)", ".2f"), "t3_q1_gap": ("Late gap (%)", ".2f"),
+            "n_gps": ("Rounds", ".0f"),
+        }, "Team qualifying improvement")
+    elif view == "Drivers":
+        gains = go.Figure(figures["driver_vs_teammate_gain"])
+        gains.update_traces(mode="markers", showlegend=False)
+        chart(gains, "Driver gains against the field and teammate", "Percentage points gained per 10 rounds. Hover or tap a dot for the driver.")
+        table(driver_pace.sort_values("q1_closed_pp10", ascending=False), {
+            "driver": "Driver", "latest_team": "Team", "q1_closed_pp10": ("Gap closed (pp)", "+.3f"),
+            "n_q1_valid": ("Q1 rounds", ".0f"), "eligible_award": "Eligible",
+        }, "Driver qualifying improvement")
+    else:
+        chart(figures["team_sunday_comparison"], "Qualifying and Grand Prix results", "Rolling averages use five Grands Prix. Sprint points are separate.")
+        table(team_pace.sort_values("gp_pts_gain_10", ascending=False), {
+            "team": "Team", "gp_pts_gain_10": ("Points gain per 10 rounds", "+.2f"),
+            "sunday_pos_gain_10": ("Places gained per 10 rounds", "+.2f"),
+            "gp_points_total": ("GP points", ".0f"),
+        }, "Team Grand Prix trends")
+    with st.expander("How qualifying improvement is measured"):
+        st.write(
+            "Each car’s best Q1 time is compared with the fastest Q1 time at the same Grand Prix. "
+            "Theil–Sen slopes estimate the typical change per 10 rounds. A positive value means the gap closed. "
+            "The rankings require 15 valid weekends spanning all three parts of the calendar. "
+            "Weather, traffic, fuel loads, and run plans can all affect the gap."
+        )
+
+
+def championship() -> None:
+    st.title("The one-point fight for third")
+    st.markdown(
+        "McLaren led Red Bull by **83 points** after Italy. Baku delivered a **33-point swing** for Red Bull. "
+        "They reached Abu Dhabi tied, where Red Bull outscored McLaren **29–28** to take third."
+    )
+    stats(
+        ("Final standings", "485–484", "Red Bull Racing over McLaren"),
+        ("McLaren’s Sprint edge", "34 points", "54 Sprint points to Red Bull’s 20"),
+        ("Red Bull’s GP edge", "35 points", "465 Grand Prix points to McLaren’s 430"),
+    )
+    chart(
+        figures["highlight_constructors_fight"], "How the lead changed",
+        "Values above zero favor Red Bull. The lower panel shows the points swing at each weekend.",
+    )
+    with st.expander("Round-by-round points"):
+        fight = analytics["constructors_fight_rb_mclaren"]
+        table(fight, {
+            "grand_prix": "Grand Prix", "rb_cum_total_pts": ("Red Bull", ".0f"),
+            "mclaren_cum_total_pts": ("McLaren", ".0f"), "rb_cum_lead": ("Red Bull lead", "+.0f"),
+            "total_swing_rb_minus_mcl": ("Weekend swing", "+.0f"),
+        }, "Red Bull and McLaren points by round")
+
+    st.header("Best five-race runs")
+    entity = selection("Compare", ["Constructors", "Drivers"], key="streak_type")
+    stretches = analytics["best_5gp_stretches"]
+    stretches = stretches[stretches["entity_type"] == entity[:-1]].sort_values("window_5gp_points", ascending=False)
+    table(stretches, {
+        "entity": entity[:-1], "start_grand_prix": "First race", "end_grand_prix": "Last race",
+        "window_5gp_points": ("GP points", ".0f"), "window_5gp_avg": ("Points / race", ".1f"),
+    }, f"Best five-race runs for {entity.lower()}")
+
+
+def consistency() -> None:
+    st.title("Who delivered consistently?")
+    view = selection("Race outcomes", ["Consistency", "Places gained", "Missed points"], key="outcomes_view")
+    if view == "Consistency":
         st.markdown(
-            "- **Limitations:** Q1 gaps reflect single-session lap times without fuel-load, track-evolution, or traffic adjustments; tyre/pit strategies are outside the core pipeline; backtesting covers 15 weekends (330 starts).\n"
-            f"- **Verified Input:** `F1_2026_Driver_Weekend_Data.csv` (SHA-256 `{str(manifest.get('inputs', {}).get('raw_csv', {}).get('sha256', ''))[:16]}…`), matched at 0 diffs against Formula1.com."
+            "**Nico Hulkenberg** had the smallest spread in race classifications, with a median finish of P11. "
+            "**Lewis Hamilton** recorded the smallest qualifying spread. Compare retirements and sample sizes alongside both."
         )
-        for sql_file in sorted(SQL_DIR.glob("*.sql")):
-            st.caption(sql_file.name)
-            st.code(sql_file.read_text(encoding="utf-8"), language="sql")
-
-
-CHAPTERS = [
-    "Full Case Study (Scroll All Acts)",
-    "Act I · Data Foundation",
-    "Act II · Qualifying Illusion",
-    "Act III · 485–484 Championship Fight",
-    "Act IV · Consistency & Missed Points",
-    "Act V · Teammate Turnaround",
-    "Act VI · NYTKM Modeling Backtest",
-    "Act VII · Explorer & SQL Audit",
-]
-
-with st.sidebar:
-    st.markdown("### 2026 F1 Case Study")
-    st.caption("Built for **enmasantos.dev** · DuckDB + SciPy + scikit-learn + Plotly")
-    selected_view = st.radio("Story Navigation", CHAPTERS, index=0)
-    st.divider()
-    st.markdown("**Portfolio & Downloads**")
-    st.link_button("Portfolio: enmasantos.dev", "https://enmasantos.dev/", width="stretch")
-    if REPORT_HTML_PATH.exists():
-        st.download_button(
-            "Download Offline HTML Report",
-            data=REPORT_HTML_PATH.read_bytes(),
-            file_name="f1_2026_season_review.html",
-            mime="text/html",
-            width="stretch",
+        matrix = go.Figure(figures["consistency_matrix"])
+        matrix.update_traces(mode="markers", marker_colorbar_thickness=10, marker_colorbar_len=0.72)
+        chart(matrix, "Race and qualifying consistency", "The interquartile range (IQR) measures the middle half of results. Smaller values mean steadier results.")
+        table(analytics["driver_consistency"].sort_values(["eligible_race_consistency", "race_pos_iqr"], ascending=[False, True]), {
+            "driver": "Driver", "race_pos_median": ("Median finish", ".1f"),
+            "race_pos_iqr": ("Finish IQR", ".2f"), "q1_gap_iqr": ("Q1 IQR (pp)", ".3f"),
+            "n_classified": ("Classified", ".0f"), "n_retirements": ("DNFs", ".0f"),
+        }, "Driver consistency")
+    elif view == "Places gained":
+        st.markdown(
+            "**Sergio Perez** gained a median of four places and scored zero points. "
+            "**Max Verstappen** turned all three starts outside the top ten into points finishes."
         )
-    if RAW_CSV_PATH.exists():
-        st.download_button(
-            "Download Season CSV (506 rows)",
-            data=RAW_CSV_PATH.read_bytes(),
-            file_name="F1_2026_Driver_Weekend_Data.csv",
-            mime="text/csv",
-            width="stretch",
+        band = st.selectbox("Starting positions", ["P1-P5", "P6-P10", "P11-P15", "P16-P22"])
+        bands = analytics["ground_gained_by_band"]
+        band_rows = bands.loc[(bands["starting_band"] == band) & bands["median_places_gained"].notna()].sort_values("median_places_gained")
+        bars = go.Figure(go.Bar(
+            y=band_rows["driver"], x=band_rows["median_places_gained"],
+            orientation="h", marker_color="#32658f", customdata=band_rows["eligible_starts"],
+            hovertemplate="%{y}<br>%{x:+.1f} places · %{customdata} eligible starts<extra></extra>",
+        ))
+        bars.update_layout(height=max(310, len(band_rows) * 23 + 85), xaxis_title="Median places gained")
+        chart(bars, f"Places gained from {band}")
+        table(analytics["driver_ground_gained"], {
+            "driver": "Driver", "median_places_gained": ("Median gain", "+.1f"),
+            "eligible_starts": ("Starts counted", ".0f"), "starts_outside_top10": ("Starts outside top ten", ".0f"),
+            "outside_top10_to_top10": ("Recovered to top ten", ".0f"),
+        }, "Driver grid-to-finish performance")
+    else:
+        st.markdown(
+            "**56 of 230 top-ten grid slots** scored zero Grand Prix points. "
+            "There were 26 classified results outside the points, 26 retirements, and four non-starts."
+        )
+        chart(figures["highlight_missed_t10"], "Top-ten grid slots that scored zero")
+        with st.expander("Review every missed opportunity"):
+            table(analytics["missed_top10_opportunities"], {
+                "driver": "Driver", "grand_prix": "Grand Prix", "grid_position_num": ("Grid", ".0f"),
+                "race_classification_raw": "Result", "documented_cause": "Reported cause",
+            }, "Missed points from a top-ten grid slot")
+
+
+def teammates() -> None:
+    st.title("Teammate battles")
+    st.markdown(
+        "**George Russell** made the largest qualifying turnaround against a regular teammate. "
+        "His Q1 gap to **Kimi Antonelli** shifted from a 0.225% deficit in the first third "
+        "to a 0.214% advantage in the final third. Antonelli still led the Grand Prix head-to-head 15–6."
+    )
+    team = st.selectbox("Constructor", team_names)
+    pairings = analytics["teammate_q1_trends"]
+    pairings = pairings.loc[pairings["team"] == team].copy()
+    races = analytics["teammate_turnaround_series"]
+    trend = go.Figure()
+    for pair in pairings.itertuples():
+        series = races.loc[
+            (races["team"] == team) & (races["driver"] == pair.driver_a) & (races["teammate"] == pair.driver_b)
+        ].set_index("round_num").reindex(range(1, TOTAL_ROUNDS + 1))
+        trend.add_scatter(
+            x=series.index, y=series["q1_gap_diff_vs_teammate"], mode="lines+markers",
+            name=f"{pair.driver_a.split()[-1]} / {pair.driver_b.split()[-1]}",
+            customdata=series["grand_prix"],
+            hovertemplate=f"{pair.driver_a} vs {pair.driver_b}<br>%{{customdata}} · %{{y:+.3f}} pp<extra></extra>",
+        )
+    trend.add_hline(y=0, line_dash="dash", line_color="#94a3b8")
+    trend.update_layout(height=365, xaxis_title="Round", yaxis_title="Q1 gap (pp)")
+    chart(trend, f"{team} qualifying head-to-head", "A negative value means the first-named driver was faster. Gaps mark weekends without a comparable lap.")
+    pairings["pair"] = pairings["driver_a"] + " / " + pairings["driver_b"]
+    table(pairings, {
+        "pair": "Pairing", "comparable_q1_rounds": ("Q1 rounds", ".0f"),
+        "gaining_driver": "Driver who gained", "abs_turnaround_pp10": ("Gain (pp / 10 rounds)", ".3f"),
+        "qual_pos_h2h": "Qualifying record", "race_cls_h2h": "Race record",
+    }, f"{team} teammate results")
+
+
+def predictions() -> None:
+    st.title("Predicting a top-ten finish")
+    st.markdown(
+        "Does recent form improve a forecast once the starting grid is known? "
+        "Two logistic regressions were tested race by race. The second added the driver’s top-ten rate "
+        "and their team’s Q1 gap over the previous three Grands Prix."
+    )
+    result = modeling["summary"]
+    stats(
+        ("Grid only", f"{result['mean_brier_grid_only']:.4f}", "Mean Brier score"),
+        ("Grid + recent form", f"{result['mean_brier_grid_plus_form']:.4f}", "Mean Brier score"),
+        ("Form model won", f"{result['weekends_form_improved']} / {result['test_weekends']}", "Held-out race weekends"),
+    )
+    chart(figures["modeling_brier"], "Out-of-sample prediction error", "Lower Brier scores indicate better forecasts. A negative change favors recent form.")
+    with st.expander("Brazil Grand Prix case study"):
+        st.write(
+            "Grid penalties put Verstappen and Hamilton near the back. The grid-only model gave them "
+            "8% and 10% chances of finishing in the top ten. Recent form raised those estimates to 37% "
+            "and 46%. They finished second and ninth."
         )
 
-render_hero()
-if selected_view == "Full Case Study (Scroll All Acts)":
-    render_act_1()
-    render_act_2()
-    render_act_3()
-    render_act_4()
-    render_act_5()
-    render_act_6()
-    render_act_7()
-elif selected_view == "Act I · Data Foundation":
-    render_act_1()
-elif selected_view == "Act II · Qualifying Illusion":
-    render_act_2()
-elif selected_view == "Act III · 485–484 Championship Fight":
-    render_act_3()
-elif selected_view == "Act IV · Consistency & Missed Points":
-    render_act_4()
-elif selected_view == "Act V · Teammate Turnaround":
-    render_act_5()
-elif selected_view == "Act VI · NYTKM Modeling Backtest":
-    render_act_6()
-elif selected_view == "Act VII · Explorer & SQL Audit":
-    render_act_7()
+    predictions_frame = modeling["predictions"]
+    evaluation = modeling["weekend_eval"]
+    highlights = "Largest gains and misses"
+    rounds = {f"R{r.round_num} · {r.grand_prix}": r.round_num for r in evaluation.itertuples()}
+    selected = st.selectbox("Predictions to inspect", [highlights, *rounds])
+    if selected == highlights:
+        gains = predictions_frame.sort_values("brier_improvement_form_over_grid", ascending=False)
+        chosen = pd.concat([gains.head(5), gains.tail(5)])
+    else:
+        chosen = predictions_frame.loc[predictions_frame["round_num"] == rounds[selected]].sort_values("grid_position_num")
+    table(chosen, {
+        "driver": "Driver", "grand_prix": "Grand Prix", "grid_position_num": ("Grid", ".0f"),
+        "race_classification_raw": "Finish", "prob_top10_grid_only": ("Grid only", ".1%"),
+        "prob_top10_grid_plus_form": ("Grid + form", ".1%"),
+        "brier_improvement_form_over_grid": ("Brier gain", "+.4f"),
+    }, "Top-ten probabilities by driver")
+    st.download_button("Download all model predictions", predictions_frame.to_csv(index=False), "f1_2026_predictions.csv", "text/csv", on_click="ignore")
+
+
+def show_driver() -> None:
+    left, right = st.columns(2)
+    driver = left.selectbox("Driver", driver_names, index=driver_names.index("George Russell"))
+    names = ["Weekend teammate", "None", *[name for name in driver_names if name != driver]]
+    comparison = right.selectbox("Compare qualifying with", names)
+    record = driver_standings.set_index("driver").loc[driver]
+    pace_record = driver_pace.set_index("driver").loc[driver]
+    stats(
+        ("Championship", f"P{record.championship_rank} · {record.total_points:.0f} pts", driver),
+        ("Grand Prix results", f"{record.gp_wins} wins · {record.gp_podiums} podiums", f"{record.retirements} retirements"),
+        ("Q1 gap closed", f"{pace_record.q1_closed_pp10:+.3f} pp" if pd.notna(pace_record.q1_closed_pp10) else "—",
+         f"Per 10 rounds · {pace_record.n_q1_valid} Q1 observations"),
+    )
+    comparison = {"Weekend teammate": "AUTO", "None": "NONE"}.get(comparison, comparison)
+    chart(build_driver_explorer_figure(entries, driver, comparison), f"{driver} by round", "A cross marks a retirement or non-start. A diamond marks a pit-lane start.")
+    with st.expander("Driver results by round"):
+        table(entries[entries["driver"] == driver].sort_values("round_num"), {
+            "grand_prix": "Grand Prix", "team": "Team", "q1_gap_pct": ("Q1 gap (%)", ".2f"),
+            "grid_position_num": ("Grid", ".0f"), "race_classification_raw": "Finish",
+            "race_time_gap_or_status": "Time or status", "race_points_num": ("GP points", ".0f"),
+            "sprint_points_num": ("Sprint points", ".0f"),
+        }, f"{driver} results")
+
+
+def show_constructor() -> None:
+    team = st.selectbox("Constructor", team_names, index=team_names.index("Red Bull Racing"))
+    record = team_standings.set_index("team").loc[team]
+    pace_record = team_pace.set_index("team").loc[team]
+    stats(
+        ("Championship", f"P{record.constructor_rank} · {record.total_points:.0f} pts", team),
+        ("Grand Prix results", f"{record.gp_wins} wins · {record.gp_podiums} podiums", f"{record.poles} poles"),
+        ("Q1 gap closed", f"{pace_record.q1_closed_pp10:+.3f} pp", "Per 10 rounds"),
+    )
+    chart(build_team_explorer_figure(analytics["team_sunday_trends"], team), f"{team} by round")
+    with st.expander("Constructor results by round"):
+        team_rows = analytics["team_sunday_trends"].loc[lambda frame: frame["team"] == team]
+        table(team_rows, {
+            "grand_prix": "Grand Prix", "team_q1_gap_pct": ("Q1 gap (%)", ".2f"),
+            "team_gp_points": ("GP points", ".0f"), "team_sprint_points": ("Sprint points", ".0f"),
+            "team_retirements": ("DNFs", ".0f"),
+        }, f"{team} results")
+
+
+def explorer() -> None:
+    st.title("Season explorer")
+    mode = selection("Explore by", ["Driver", "Constructor"], key="explorer_mode")
+    if mode == "Driver":
+        show_driver()
+    else:
+        show_constructor()
+
+
+def data_and_methods() -> None:
+    st.title("Data & methods")
+    st.markdown(
+        "The dataset joins official race, qualifying, grid, and Sprint results across all 23 Grands Prix. "
+        "The Python and DuckDB pipeline reconciles every driver and constructor points total to the published standings."
+    )
+    stats(
+        ("Season dataset", f"{len(entries)} rows", "One row per driver and weekend"),
+        ("Grid coverage", f"{len(driver_names)} drivers", f"{len(team_names)} constructors"),
+        ("Official Sprint results", "132 entries", "Across six weekends"),
+    )
+    st.header("How the rankings hold up")
+    st.write("Each ranking was recalculated 23 times, leaving out a different Grand Prix each time.")
+    audit = analytics["leave_one_gp_out_checks"].copy()
+    audit["passes"] = audit["stays_first_runs"].astype(str) + " / " + audit["total_runs"].astype(str)
+    audit["metric"] = audit["metric"].str.split(" (", n=1, regex=False).str[0].replace({
+        "Team Q1 Pace Improvement": "Team Q1 improvement",
+        "Driver Q1 Pace Improvement": "Driver Q1 improvement",
+        "Driver Race Classification Consistency": "Race consistency",
+        "Driver Q1 Pace Consistency": "Q1 consistency",
+        "Team Sunday GP Points Improvement": "GP points improvement",
+        "Team Sunday Median Finish Improvement": "GP finishing position improvement",
+        "Driver Ground Gained": "Places gained",
+        "Headline Teammate Q1 Turnaround": "Teammate turnaround",
+    }).where(
+        ~audit["metric"].str.contains("both-car", regex=False),
+        "Team Q1 improvement (both cars)",
+    )
+    table(audit, {"metric": "Ranking", "leader": "Leader", "passes": "Times still first"}, "Leave-one-race-out ranking checks", compact=True)
+
+    with st.expander("Coverage and race-status definitions"):
+        st.write(
+            "Five entries have no published qualifying row. Ten drivers earned a numeric classification after retiring. "
+            "Fourteen pit-lane starts were identified from official grid notes. These cases are tracked separately from "
+            "classified finishes and numbered grid starts."
+        )
+        unusual = entries.loc[entries["is_pit_lane_start"] | (entries["is_classified"] & entries["is_retirement"])]
+        table(unusual, {
+            "driver": "Driver", "grand_prix": "Grand Prix", "is_pit_lane_start": "Pit lane",
+            "race_classification_raw": "Classification", "race_time_gap_or_status": "Status",
+        }, "Pit-lane starts and classified retirements")
+    with st.expander("Explore the SQL"):
+        for file in sorted(SQL_DIR.glob("*.sql")):
+            st.caption(file.name)
+            st.code(file.read_text(encoding="utf-8"), language="sql")
+
+    st.header("Downloads and sources")
+    st.download_button("Season dataset (CSV)", RAW_CSV_PATH.read_bytes(), RAW_CSV_PATH.name, "text/csv", on_click="ignore")
+    st.download_button(
+        "Download offline report", lambda: render_html_report(analytics, modeling),
+        "f1_2026_season_review.html", "text/html", on_click="ignore",
+    )
+    st.markdown(
+        "[Official Formula 1 results](https://www.formula1.com/en/results/2026/races) · "
+        "[Project source](https://github.com/EnmaSantos/f1-race-predictions/tree/main/season-review) · "
+        "[Enmanuel’s portfolio](https://enmasantos.dev/)"
+    )
+
+
+sections = {
+    "Overview": overview,
+    "Pace": pace,
+    "Championship": championship,
+    "Consistency": consistency,
+    "Teammates": teammates,
+    "Model": predictions,
+    "Explorer": explorer,
+    "Data & methods": data_and_methods,
+}
+with st.container(key="dashboard_nav"):
+    section = st.segmented_control(
+        "Dashboard section", list(sections), default="Overview", required=True,
+        wrap=True, label_visibility="collapsed", key="section",
+    )
+sections[section]()

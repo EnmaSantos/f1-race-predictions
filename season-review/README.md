@@ -1,8 +1,8 @@
 # 2026 Formula 1 Season Review
 
-**Who got faster, who delivered consistently, and when did the championship change?**
+[Open the interactive season review](https://enmasantos-f1-2026.streamlit.app/)
 
-A complete, reproducible end-to-end review of the 2026 Formula 1 World Championship across all **23 Grands Prix** (Australia through Abu Dhabi), **25 drivers**, **11 constructors**, and **6 Sprints** (**506 driver-weekend records**). Built for the NYTKM Entry-Level Data Scientist portfolio using **Python**, **DuckDB SQL**, **scikit-learn**, **SciPy**, **FastF1**, and **Plotly**.
+A complete, reproducible end-to-end review of the 2026 Formula 1 World Championship across all **23 Grands Prix** (Australia through Abu Dhabi), **25 drivers**, **11 constructors**, and **6 Sprints** (**506 driver-weekend records**). The analysis uses **Python**, **DuckDB SQL**, **scikit-learn**, **SciPy**, **FastF1**, and **Plotly**.
 
 ---
 
@@ -26,7 +26,7 @@ season-review/
 ├── app.py                                    # Interactive Streamlit website
 ├── pyproject.toml                            # Package & pytest configuration
 ├── requirements.txt                          # Python & Streamlit dependencies
-├── .streamlit/config.toml                    # Streamlit theme configuration
+├── dashboard.css                            # Responsive app presentation
 ├── data/
 │   ├── raw/
 │   │   ├── F1_2026_Driver_Weekend_Data.csv   # Baseline 506-row season dataset
@@ -49,8 +49,7 @@ season-review/
 │   ├── modeling.py                           # Chronological R9-R23 logistic regression backtest
 │   ├── refresh.py                            # Rebuilds CSV + grid notes from FastF1 & Formula1.com
 │   └── report.py                             # Generates standalone interactive Plotly HTML report
-├── report/
-│   └── f1_2026_season_review.html            # Self-contained shareable interactive HTML report
+├── report/                                   # Generated offline HTML report
 └── tests/                                    # Pytest validation & Streamlit AppTest suite
 ```
 
@@ -58,12 +57,15 @@ season-review/
 
 ## Reproducible Commands
 
-From `season-review/` using the repository virtual environment:
+Run the interactive dashboard from the repository root.
 
 ```bash
-# Launch the interactive Streamlit website locally
-../.venv/bin/streamlit run app.py
+.venv/bin/streamlit run season-review/app.py
+```
 
+Run the data pipeline from `season-review/`.
+
+```bash
 # Run full pipeline (ingest CSV -> DuckDB SQL -> analytics & LOO -> modeling -> HTML report)
 ../.venv/bin/python -m src.cli all
 
@@ -76,18 +78,6 @@ From `season-review/` using the repository virtual environment:
 # Run the automated test suite
 ../.venv/bin/pytest -q
 ```
-
----
-
-## 90-Second Interview Walkthrough (NYTKM)
-
-> **"One of the clearest stories in our 2026 Formula 1 review is why qualifying speed alone didn't predict Sunday success—and how Red Bull beat McLaren for third by a single point, 485 to 484."**
->
-> **How we measured it:** We ingested all 506 driver-weekend records across 23 Grands Prix and 6 Sprints into DuckDB, verified every team and driver total against published standings, and kept Sprint and Grand Prix points separate. To measure qualifying improvement without letting wet sessions or single outliers skew the slope—like Oliver Bearman's +14.1% lap in Las Vegas—we calculated each car's Q1 percentage gap to the round's fastest lap and fit Theil-Sen median slopes per ten rounds, requiring at least 15 races across all three calendar thirds.
->
-> **What we found:** Aston Martin actually closed the biggest Q1 gap (+0.44 percentage points per ten rounds), with both Alonso and Stroll improving together—proving it was a car gain. Yet they scored just 7 points all season because they started more than 3.3% off the front. Meanwhile, McLaren built an 83-point lead over Red Bull through Italy largely on Sprints (winning Sprint points 54 to 20). Red Bull responded with a 144-point five-race surge from Baku to Mexico and outscored McLaren 465 to 430 on Sundays to clinch third by one point in Abu Dhabi.
->
-> **Why we trust the result:** First, we ran a 23-iteration leave-one-GP-out check—every headline winner held first place in 23 of 23 runs (21 of 23 for Q1 consistency). Second, in a strict chronological backtest across the final 15 races, adding three-race driver and team form to starting grid beat a grid-only logistic regression in 12 of 15 weekends, cutting mean Brier score from 0.1570 to 0.1374—most dramatically in penalty-shuffled Brazil (-0.1120).
 
 ---
 

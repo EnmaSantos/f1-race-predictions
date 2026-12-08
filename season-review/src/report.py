@@ -207,14 +207,12 @@ def _explorer_payload(analytics: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def generate_html_report(
+def render_html_report(
     analytics: dict[str, Any],
     modeling: dict[str, Any],
-    out_path: Path = REPORT_HTML_PATH,
     manifest_path: Path = MANIFEST_PATH,
-) -> Path:
-    """Render the self-contained interactive HTML portfolio report."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+) -> str:
+    """Return the self-contained interactive HTML season report."""
     charts = {k: json.loads(fig.to_json()) for k, fig in build_all_season_figures(analytics, modeling).items()}
     explorer = _explorer_payload(analytics)
     plotly_js = plotly.offline.get_plotlyjs()
@@ -492,7 +490,7 @@ def generate_html_report(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2026 Formula 1 Season Review | NYTKM Data Science Portfolio</title>
+  <title>2026 Formula 1 Season Review</title>
   <style>
     :root {{
       --bg: #f8fafc;
@@ -871,7 +869,7 @@ def generate_html_report(
         <li><a href="#rankings">Season Rankings</a></li>
         <li><a href="#highlights">4 Key Highlights</a></li>
         <li><a href="#explorer">Driver &amp; Team Explorer</a></li>
-        <li><a href="#modeling">NYTKM Modeling</a></li>
+        <li><a href="#modeling">Predictive Modeling</a></li>
         <li><a href="#methodology">Methodology &amp; Limits</a></li>
       </ul>
     </div>
@@ -1130,7 +1128,7 @@ def generate_html_report(
 
     <!-- 6. MODELING PANEL -->
     <section id="modeling" class="report-section">
-      <h2>Predictive Modeling Supporting Panel (NYTKM Backtest)</h2>
+      <h2>Predicting a Top-Ten Finish</h2>
       <p class="section-lead">
         Chronological expanding-window test across Rounds 9–23 (330 driver-starts, initial training on Rounds 1–8): does adding the preceding 3 GPs' driver top-10 rate and team Q1 pace gap improve top-10 probability forecasts once the grid is known?
       </p>
@@ -1585,5 +1583,16 @@ def generate_html_report(
 </body>
 </html>
 """
-    out_path.write_text(html, encoding="utf-8")
+    return html
+
+
+def generate_html_report(
+    analytics: dict[str, Any],
+    modeling: dict[str, Any],
+    out_path: Path = REPORT_HTML_PATH,
+    manifest_path: Path = MANIFEST_PATH,
+) -> Path:
+    """Write the self-contained season report for local use."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(render_html_report(analytics, modeling, manifest_path), encoding="utf-8")
     return out_path

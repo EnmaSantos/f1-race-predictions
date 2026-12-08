@@ -70,17 +70,15 @@ def test_explorer_figures_and_streamlit_app() -> None:
     at = AppTest.from_file(str(app_path), default_timeout=20)
     at.run()
     assert not at.exception
-    assert len(at.metric) >= 6
+    assert any("2026 F1 Season Review" in html.proto.body for html in at.get("html"))
 
-    # Switch through key chapters in Streamlit sidebar radio
     for page_name in [
-        "Act I · Data Foundation",
-        "Act II · Qualifying Illusion",
-        "Act III · 485–484 Championship Fight",
-        "Act IV · Consistency & Missed Points",
-        "Act V · Teammate Turnaround",
-        "Act VI · NYTKM Modeling Backtest",
-        "Act VII · Explorer & SQL Audit",
+        "Pace", "Championship", "Consistency", "Teammates", "Model", "Explorer", "Data & methods",
     ]:
-        at.sidebar.radio[0].set_value(page_name).run()
+        at.segmented_control(key="section").set_value(page_name).run()
         assert not at.exception
+
+    at.segmented_control(key="section").set_value("Explorer").run()
+    at.segmented_control(key="explorer_mode").set_value("Constructor").run()
+    assert not at.exception
+    assert at.selectbox[0].value == "Red Bull Racing"

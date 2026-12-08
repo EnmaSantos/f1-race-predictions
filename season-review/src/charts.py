@@ -181,19 +181,19 @@ def build_all_season_figures(
             hovertemplate="<b>%{customdata[0]}</b><br>Race Pos IQR: %{x:.2f} (Med P%{customdata[1]:.1f})<br>Q1 Gap IQR: %{y:.3f} pp<br>Classified: %{customdata[2]} / Starts: %{customdata[3]} / DNFs: %{customdata[4]}<extra></extra>",
         )
     )
-    fig_cons.update_layout(**base_layout("Consistency Matrix: Race Finish IQR vs Q1 Pace IQR (Lower-Left = Steadiest)", 450, "Q1 % Gap IQR (pp)", "Numeric Race Classification IQR (positions)"))
+    fig_cons.update_layout(**base_layout("Consistency Matrix: Race Finish IQR vs Q1 Pace IQR (Lower-Left = Steadiest)", 450, "Q1 gap IQR (pp)", "Finish IQR (places)"))
     figs["consistency_matrix"] = fig_cons
 
     # 6. Team Sunday Points + Median Finish Trailing 5-Race Means + Qualifying vs Sunday Slope
     fig_sun = make_subplots(
-        rows=1,
-        cols=3,
+        rows=3,
+        cols=1,
         subplot_titles=(
-            "Trailing 5-GP Mean: Sunday Points",
-            "Trailing 5-GP Mean: Median Finish",
-            "Q1 Pace Slope vs Sunday Pts Slope",
+            "Grand Prix points",
+            "Grand Prix finishing position",
+            "Qualifying pace vs. race points",
         ),
-        horizontal_spacing=0.07,
+        vertical_spacing=0.12,
     )
     for team in ["Mercedes", "Ferrari", "Red Bull Racing", "McLaren", "Racing Bulls", "Aston Martin"]:
         sub = team_sunday[team_sunday["team"] == team].sort_values("round_num")
@@ -221,33 +221,31 @@ def build_all_season_figures(
                 line={"color": team_color(team), "width": 2.3},
                 marker={"size": 4},
             ),
-            row=1,
-            col=2,
+            row=2,
+            col=1,
         )
     for _, r in team_q1.iterrows():
         fig_sun.add_trace(
             go.Scatter(
                 x=[r["q1_closed_pp10"]],
                 y=[r["gp_pts_gain_10"]],
-                mode="markers+text",
-                text=[r["team"]],
-                textposition="top center",
+                mode="markers",
                 showlegend=False,
                 marker={"color": team_color(r["team"]), "size": 10},
                 hovertemplate=f"<b>{r['team']}</b><br>Q1 slope: %{{x:+.3f}} pp/10<br>GP pts slope: %{{y:+.2f}} pts/10<extra></extra>",
             ),
-            row=1,
-            col=3,
+            row=3,
+            col=1,
         )
-    fig_sun.add_hline(y=0, line_dash="dash", line_color="#94a3b8", row=1, col=3)
-    fig_sun.add_vline(x=0, line_dash="dash", line_color="#94a3b8", row=1, col=3)
-    fig_sun.update_layout(**base_layout("Sunday Performance vs One-Lap Pace Trajectory (Excludes Sprints)", 450))
+    fig_sun.add_hline(y=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
+    fig_sun.add_vline(x=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
+    fig_sun.update_layout(**base_layout("Grand Prix Results and Qualifying Pace", 740))
     fig_sun.update_xaxes(title_text="Round", dtick=4, row=1, col=1)
-    fig_sun.update_yaxes(title_text="Trailing 5-GP Mean Points", row=1, col=1)
-    fig_sun.update_xaxes(title_text="Round", dtick=4, row=1, col=2)
-    fig_sun.update_yaxes(title_text="Trailing 5-GP Median Finish", autorange="reversed", row=1, col=2)
-    fig_sun.update_xaxes(title_text="Q1 Closed (pp / 10)", row=1, col=3)
-    fig_sun.update_yaxes(title_text="GP Pts Gain / 10", row=1, col=3)
+    fig_sun.update_yaxes(title_text="Mean points", row=1, col=1)
+    fig_sun.update_xaxes(title_text="Round", dtick=4, row=2, col=1)
+    fig_sun.update_yaxes(title_text="Mean finish", autorange="reversed", row=2, col=1)
+    fig_sun.update_xaxes(title_text="Q1 gain (pp / 10 rounds)", row=3, col=1)
+    fig_sun.update_yaxes(title_text="GP points gain / 10 rounds", row=3, col=1)
     figs["team_sunday_comparison"] = fig_sun
 
     # 7. Ground Gained by Starting Band
@@ -282,14 +280,14 @@ def build_all_season_figures(
         shared_xaxes=True,
         vertical_spacing=0.10,
         row_heights=[0.62, 0.38],
-        subplot_titles=("Red Bull Racing Cumulative Lead Over McLaren (Points)", "Weekend Swings (GP vs Sprint Points)"),
+        subplot_titles=("Red Bull’s cumulative lead", "Weekend points swing"),
     )
     fig_h1.add_trace(
         go.Scatter(
             x=rb["round_num"],
             y=rb["rb_cum_lead"],
             mode="lines+markers",
-            name="Red Bull Lead (+) / Deficit (-)",
+            name="Red Bull lead", showlegend=False,
             line={"color": "#1E3A8A", "width": 3},
             marker={"size": 7, "color": np.where(rb["rb_cum_lead"] >= 0, "#1E3A8A", "#FF8000")},
             fill="tozeroy",
@@ -301,42 +299,21 @@ def build_all_season_figures(
         col=1,
     )
     fig_h1.add_hline(y=0, line_color="#0f172a", line_width=1.5, row=1, col=1)
-    for rx, ry, txt in [
-        (13, -83, "R13 Italy: McLaren +83 peak"),
-        (15, -43, "R15 Baku: +33 RB swing"),
-        (18, 0, "R18 US: Tied 355-355"),
-        (19, 17, "R19 Mexico: RB leads +17"),
-        (22, 0, "R22 Qatar: Tied 456-456"),
-        (23, 1, "R23 Abu Dhabi: RB 485-484"),
-    ]:
-        fig_h1.add_annotation(
-            x=rx,
-            y=ry,
-            text=txt,
-            showarrow=True,
-            arrowhead=2,
-            ay=-28 if ry >= 0 else 28,
-            font={"size": 10, "color": "#0f172a"},
-            bgcolor="#ffffff",
-            bordercolor="#cbd5e1",
-            row=1,
-            col=1,
-        )
     fig_h1.add_trace(
-        go.Bar(x=rb["round_num"], y=rb["gp_swing_rb_minus_mcl"], name="GP Swing (RB - McLaren)", marker_color="#1E3A8A"),
+        go.Bar(x=rb["round_num"], y=rb["gp_swing_rb_minus_mcl"], name="Grand Prix", marker_color="#1E3A8A"),
         row=2,
         col=1,
     )
     fig_h1.add_trace(
-        go.Bar(x=rb["round_num"], y=rb["sprint_swing_rb_minus_mcl"], name="Sprint Swing (RB - McLaren)", marker_color="#FF8000"),
+        go.Bar(x=rb["round_num"], y=rb["sprint_swing_rb_minus_mcl"], name="Sprint", marker_color="#FF8000"),
         row=2,
         col=1,
     )
     fig_h1.update_layout(**base_layout("Highlight 1: The 485-484 Red Bull vs McLaren Battle", 560))
     fig_h1.update_layout(barmode="relative")
     fig_h1.update_xaxes(title_text="Round", dtick=1, row=2, col=1)
-    fig_h1.update_yaxes(title_text="RB - McLaren Lead", row=1, col=1)
-    fig_h1.update_yaxes(title_text="Weekend Swing", row=2, col=1)
+    fig_h1.update_yaxes(title_text="Points lead", row=1, col=1)
+    fig_h1.update_yaxes(title_text="Points swing", row=2, col=1)
     figs["highlight_constructors_fight"] = fig_h1
 
     # 9. Highlight 2: Best 5-GP Stretches
@@ -449,15 +426,15 @@ def build_all_season_figures(
         shared_xaxes=True,
         vertical_spacing=0.12,
         row_heights=[0.58, 0.42],
-        subplot_titles=("Chronological Out-of-Sample Brier Score (Lower = Better)", "Brier Change: Form Model Minus Grid-Only (<0 = Form Wins)"),
+        subplot_titles=("Forecast error", "Change with recent form"),
     )
-    fig_mod.add_trace(go.Scatter(x=meval["round_num"], y=meval["brier_grid_only"], mode="lines+markers", name="Baseline: Grid-Only LogReg", line={"color": "#64748b", "width": 2.4}), row=1, col=1)
-    fig_mod.add_trace(go.Scatter(x=meval["round_num"], y=meval["brier_grid_plus_form"], mode="lines+markers", name="Model 2: Grid + 3-GP Form", line={"color": "#1d4ed8", "width": 2.8}), row=1, col=1)
+    fig_mod.add_trace(go.Scatter(x=meval["round_num"], y=meval["brier_grid_only"], mode="lines+markers", name="Grid only", line={"color": "#64748b", "width": 2.4}), row=1, col=1)
+    fig_mod.add_trace(go.Scatter(x=meval["round_num"], y=meval["brier_grid_plus_form"], mode="lines+markers", name="Grid + form", line={"color": "#1d4ed8", "width": 2.8}), row=1, col=1)
     fig_mod.add_trace(
         go.Bar(
             x=meval["round_num"],
             y=meval["brier_diff_form_minus_grid"],
-            name="Brier Diff",
+            name="Brier change", showlegend=False,
             marker_color=np.where(meval["brier_diff_form_minus_grid"] < 0, "#10b981", "#dc2626"),
             customdata=meval["grand_prix"],
             hovertemplate="<b>R%{x} %{customdata}</b><br>Diff: %{y:+.4f}<extra></extra>",
@@ -466,8 +443,8 @@ def build_all_season_figures(
         col=1,
     )
     fig_mod.add_hline(y=0, line_color="#0f172a", line_width=1.2, row=2, col=1)
-    fig_mod.update_layout(**base_layout("NYTKM Modeling Backtest: Expanding Training from R1-8 Across R9-23", 520))
-    fig_mod.update_xaxes(title_text="Test Round", tickvals=meval["round_num"], ticktext=[f"R{r} {gp[:3]}" for r, gp in zip(meval["round_num"], meval["grand_prix"])], row=2, col=1)
+    fig_mod.update_layout(**base_layout("Prediction Error Across Rounds 9–23", 520))
+    fig_mod.update_xaxes(title_text="Round", tick0=9, dtick=3, row=2, col=1)
     fig_mod.update_yaxes(title_text="Brier Score", row=1, col=1)
     fig_mod.update_yaxes(title_text="Brier Delta", row=2, col=1)
     figs["modeling_brier"] = fig_mod
@@ -487,10 +464,10 @@ def build_driver_explorer_figure(clean_df: pd.DataFrame, driver: str, compare_mo
         shared_xaxes=True,
         vertical_spacing=0.08,
         row_heights=[0.36, 0.38, 0.26],
-        subplot_titles=("Q1 % Gap to Fastest", "Starting Grid vs Race Finish (X = DNF/DNS, ♦ = Pit Lane)", "Weekend Points (GP vs Sprint)"),
+        subplot_titles=("Qualifying pace", "Grid and result", "Weekend points"),
     )
     fig.add_trace(
-        go.Scatter(x=rows["round_num"], y=rows["q1_gap_pct"], mode="lines+markers", name=f"{driver} Q1 %", line={"color": col, "width": 2.5}, marker={"size": 7}),
+        go.Scatter(x=rows["round_num"], y=rows["q1_gap_pct"], mode="lines+markers", name="Driver Q1", line={"color": col, "width": 2.5}, marker={"size": 7}),
         row=1,
         col=1,
     )
@@ -501,11 +478,11 @@ def build_driver_explorer_figure(clean_df: pd.DataFrame, driver: str, compare_mo
             for r in rows.itertuples(index=False):
                 m = clean_df[(clean_df["round_num"] == r.round_num) & (clean_df["team"] == r.team) & (clean_df["driver"] != driver)]
                 cmp_rows.append(float(m["q1_gap_pct"].iloc[0]) if not m.empty and pd.notna(m["q1_gap_pct"].iloc[0]) else np.nan)
-            cmp_label = "Weekend Teammate Q1 %"
+            cmp_label = "Teammate Q1"
         else:
             cmp_map = clean_df[clean_df["driver"] == compare_mode].set_index("round_num")["q1_gap_pct"].to_dict()
             cmp_rows = [float(cmp_map[r]) if r in cmp_map and pd.notna(cmp_map[r]) else np.nan for r in rows["round_num"]]
-            cmp_label = f"{compare_mode} Q1 %"
+            cmp_label = "Comparison Q1"
         fig.add_trace(
             go.Scatter(x=rows["round_num"], y=cmp_rows, mode="lines+markers", name=cmp_label, line={"color": "#f59e0b", "width": 2, "dash": "dash"}, marker={"size": 5}),
             row=1,
@@ -517,7 +494,7 @@ def build_driver_explorer_figure(clean_df: pd.DataFrame, driver: str, compare_mo
             x=rows["round_num"],
             y=rows["grid_position_num"],
             mode="lines+markers",
-            name="Grid Pos",
+            name="Grid",
             line={"color": "#94a3b8", "dash": "dot", "width": 1.8},
             marker={"size": 7, "symbol": ["diamond" if p else "circle" for p in rows["is_pit_lane_start"]]},
         ),
@@ -529,7 +506,7 @@ def build_driver_explorer_figure(clean_df: pd.DataFrame, driver: str, compare_mo
             x=rows["round_num"],
             y=rows["race_classification_num"],
             mode="lines+markers",
-            name="Classified Finish",
+            name="Finish",
             line={"color": col, "width": 2.5},
             marker={"size": 7},
         ),
@@ -552,8 +529,8 @@ def build_driver_explorer_figure(clean_df: pd.DataFrame, driver: str, compare_mo
             col=1,
         )
 
-    fig.add_trace(go.Bar(x=rows["round_num"], y=rows["race_points_num"], name="GP Pts", marker_color=col, opacity=0.85), row=3, col=1)
-    fig.add_trace(go.Bar(x=rows["round_num"], y=rows["sprint_points_num"].fillna(0.0), name="Sprint Pts", marker_color="#f59e0b"), row=3, col=1)
+    fig.add_trace(go.Bar(x=rows["round_num"], y=rows["race_points_num"], name="GP", marker_color=col, opacity=0.85), row=3, col=1)
+    fig.add_trace(go.Bar(x=rows["round_num"], y=rows["sprint_points_num"].fillna(0.0), name="Sprint", marker_color="#f59e0b"), row=3, col=1)
 
     fig.update_layout(**base_layout(f"{driver} — 2026 Season Timeline", 640))
     fig.update_layout(barmode="stack")
@@ -573,11 +550,11 @@ def build_team_explorer_figure(team_df: pd.DataFrame, team: str) -> go.Figure:
         cols=1,
         shared_xaxes=True,
         vertical_spacing=0.10,
-        subplot_titles=("Team Mean Q1 % Gap to Fastest", "Sunday GP Points & Trailing 5-GP Mean"),
+        subplot_titles=("Qualifying pace", "Grand Prix points"),
     )
-    fig.add_trace(go.Scatter(x=sub["round_num"], y=sub["team_q1_gap_pct"], mode="lines+markers", name="Team Q1 Gap %", line={"color": col, "width": 2.5}), row=1, col=1)
+    fig.add_trace(go.Scatter(x=sub["round_num"], y=sub["team_q1_gap_pct"], mode="lines+markers", name="Q1 gap", line={"color": col, "width": 2.5}), row=1, col=1)
     fig.add_trace(go.Bar(x=sub["round_num"], y=sub["team_gp_points"], name="GP Points", marker_color=col, opacity=0.75), row=2, col=1)
-    fig.add_trace(go.Scatter(x=sub["round_num"], y=sub["trailing5_gp_points_mean"], mode="lines", name="Trailing 5-GP Mean", line={"color": "#0f172a", "width": 2.2}), row=2, col=1)
+    fig.add_trace(go.Scatter(x=sub["round_num"], y=sub["trailing5_gp_points_mean"], mode="lines", name="5-race mean", line={"color": "#0f172a", "width": 2.2}), row=2, col=1)
     fig.update_layout(**base_layout(f"{team} — Qualifying Pace & Sunday Scoring", 520))
     fig.update_yaxes(title_text="Team Q1 %", row=1, col=1)
     fig.update_yaxes(title_text="GP Points", row=2, col=1)
