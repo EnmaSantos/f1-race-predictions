@@ -154,8 +154,8 @@ def overview() -> None:
     champion = driver_standings.iloc[0]
     winner = team_standings.iloc[0]
     stats(
-        ("Drivers’ champion", champion.driver, f"{champion.total_points:.0f} points · {champion.gp_wins} GP wins"),
-        ("Constructors’ champion", winner.team, f"{winner.total_points:.0f} points · {winner.gp_wins} GP wins"),
+        ("Drivers’ champion", champion.driver, f"{champion.total_points:.0f} points · {champion.gp_wins:.0f} GP wins"),
+        ("Constructors’ champion", winner.team, f"{winner.total_points:.0f} points · {winner.gp_wins:.0f} GP wins"),
         ("Fight for third", "485–484", "Red Bull Racing edged McLaren in Abu Dhabi"),
     )
 
@@ -213,7 +213,7 @@ def pace() -> None:
         gains = go.Figure(figures["driver_vs_teammate_gain"])
         gains.update_traces(mode="markers", showlegend=False)
         chart(gains, "Driver gains against the field and teammate", "Percentage points gained per 10 rounds. Hover or tap a dot for the driver.")
-        table(driver_pace.sort_values("q1_closed_pp10", ascending=False), {
+        table(driver_pace.sort_values(["eligible_award", "q1_closed_pp10"], ascending=False), {
             "driver": "Driver", "latest_team": "Team", "q1_closed_pp10": ("Gap closed (pp)", "+.3f"),
             "n_q1_valid": ("Q1 rounds", ".0f"), "eligible_award": "Eligible",
         }, "Driver qualifying improvement")
@@ -397,7 +397,7 @@ def show_driver() -> None:
     pace_record = driver_pace.set_index("driver").loc[driver]
     stats(
         ("Championship", f"P{record.championship_rank} · {record.total_points:.0f} pts", driver),
-        ("Grand Prix results", f"{record.gp_wins} wins · {record.gp_podiums} podiums", f"{record.retirements} retirements"),
+        ("Grand Prix results", f"{record.gp_wins:.0f} wins · {record.gp_podiums:.0f} podiums", f"{record.retirements:.0f} retirements"),
         ("Q1 gap closed", f"{pace_record.q1_closed_pp10:+.3f} pp" if pd.notna(pace_record.q1_closed_pp10) else "—",
          f"Per 10 rounds · {pace_record.n_q1_valid} Q1 observations"),
     )
@@ -418,7 +418,7 @@ def show_constructor() -> None:
     pace_record = team_pace.set_index("team").loc[team]
     stats(
         ("Championship", f"P{record.constructor_rank} · {record.total_points:.0f} pts", team),
-        ("Grand Prix results", f"{record.gp_wins} wins · {record.gp_podiums} podiums", f"{record.poles} poles"),
+        ("Grand Prix results", f"{record.gp_wins:.0f} wins · {record.gp_podiums:.0f} podiums", f"{record.poles:.0f} poles"),
         ("Q1 gap closed", f"{pace_record.q1_closed_pp10:+.3f} pp", "Per 10 rounds"),
     )
     chart(build_team_explorer_figure(analytics["team_sunday_trends"], team), f"{team} by round")
@@ -509,9 +509,11 @@ sections = {
     "Explorer": explorer,
     "Data & methods": data_and_methods,
 }
+section_labels = {"Championship": "Points fight", "Data & methods": "Data"}
 with st.container(key="dashboard_nav"):
     section = st.segmented_control(
         "Dashboard section", list(sections), default="Overview", required=True,
-        wrap=True, label_visibility="collapsed", key="section",
+        format_func=lambda page: section_labels.get(page, page),
+        label_visibility="collapsed", width="stretch", key="section",
     )
 sections[section]()
