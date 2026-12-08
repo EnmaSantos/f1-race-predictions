@@ -14,13 +14,16 @@ SEASON_REVIEW_DIR = Path(__file__).resolve().parent
 if str(SEASON_REVIEW_DIR) not in sys.path:
     sys.path.insert(0, str(SEASON_REVIEW_DIR))
 
-from src.analytics import run_analytics
+from src.analytics import QUALIFYING_SESSIONS, build_qualifying_sessions, run_analytics
 from src.charts import (
     build_all_season_figures,
     build_driver_explorer_figure,
+    build_driver_pace_figure,
+    build_sunday_comparison_figure,
     build_team_explorer_figure,
+    build_team_pace_figure,
 )
-from src.config import DUCKDB_PATH, RAW_CSV_PATH, SQL_DIR, TOTAL_ROUNDS
+from src.config import DUCKDB_PATH, MIN_IMPROVEMENT_ROUNDS, RAW_CSV_PATH, SQL_DIR, TOTAL_ROUNDS
 from src.ingest import run_ingestion
 from src.modeling import run_modeling_backtest
 from src.report import render_html_report
@@ -40,10 +43,11 @@ def load_season():
         run_ingestion()
     analytics = run_analytics()
     modeling = run_modeling_backtest()
-    return analytics, modeling, build_all_season_figures(analytics, modeling)
+    qualifying = build_qualifying_sessions(analytics["driver_weekend_clean"], analytics["teammate_turnaround_series"])
+    return analytics, modeling, build_all_season_figures(analytics, modeling), qualifying
 
 
-analytics, modeling, figures = load_season()
+analytics, modeling, figures, qualifying = load_season()
 entries = analytics["driver_weekend_clean"]
 team_standings = analytics["constructor_standings"].sort_values("constructor_rank")
 driver_standings = analytics["driver_standings"].sort_values("championship_rank")
@@ -179,57 +183,120 @@ def overview() -> None:
         table(driver_standings, {"driver": "Driver", **point_columns}, "Final driver standings", compact=True)
 
 
+def compare_sessions(summaries: dict[str, pd.DataFrame], names: list[str]) -> pd.DataFrame:
+    """Pair each displayed estimate with the number of weekends behind it."""
+    cells = []
+    for session, summary in summaries.items():
+        view = summary[names].copy()
+        view["session"] = session
+        view["display"] = [
+            f"{row.gap_closed_pp10:+.3f} · {row.n_rounds}" if row.eligible else f"{row.n_rounds} rounds"
+            for row in summary.itertuples(index=False)
+        ]
+        cells.append(view)
+    return pd.concat(cells).pivot(index=names, columns="session", values="display").reset_index()
+
+
 def pace() -> None:
     st.title("Who got faster?")
-    st.markdown(
-        "**Aston Martin** closed the most ground in Q1, gaining **0.442 percentage points per 10 rounds** "
-        "on the fastest car and scoring seven points across the season. **Red Bull** improved most on race day, "
-        "with its Grand Prix points trend rising by **9.55 points per 10 rounds**."
+    session = selection("Qualifying session", list(QUALIFYING_SESSIONS), key="pace_session")
+    segment = qualifying[session]
+    teams = segment["teams"]
+    drivers = segment["drivers"]
+    st.caption(
+        f"{int(teams['eligible'].sum())} of {len(teams)} teams and "
+        f"{int(drivers['eligible'].sum())} of {len(drivers)} drivers qualify for the {session} rankings. "
+        "Q1 is the full-grid benchmark."
     )
     view = selection("Pace measure", ["Teams", "Drivers", "Race results"], key="pace_view")
+    ranked = drivers if view == "Drivers" else teams
+    label = "driver" if view == "Drivers" else "team"
+    leader = ranked.iloc[0]
+    st.markdown(
+        f"**{leader[label]}** closed the {session} gap to the front fastest "
+        f"at **{leader.gap_closed_pp10:+.3f} percentage points per 10 rounds** "
+        f"across {leader.n_rounds} timed weekends."
+    )
+
+    ranked_teams = teams.assign(gap_closed_pp10=teams["gap_closed_pp10"].where(teams["eligible"]))
     if view == "Teams":
-        selected_teams = st.multiselect(
-            "Teams to compare", team_names,
-            default=["Aston Martin", "Red Bull Racing", "McLaren"], max_selections=4,
-            key="pace_teams",
+        timed_teams = teams.loc[teams["n_rounds"] > 0, "team"].tolist()
+        default_teams = ["Aston Martin", "Red Bull Racing", "McLaren"] if session == "Q1" else timed_teams[:3]
+        selected = st.multiselect(
+            "Teams to compare", timed_teams, default=default_teams, max_selections=4,
+            key=f"pace_teams_{session}", wrap=True,
         )
-        trend = figures["team_q1_trend"]
-        traces = [trace for trace in trend.data if trace.legendgroup in selected_teams]
-        if traces:
-            selected = go.Figure(data=traces, layout=trend.layout)
-            selected.update_traces(visible=True)
-            for trace in selected.data:
-                if trace.showlegend is not False:
-                    trace.name = trace.legendgroup
-            chart(selected, "Qualifying gap to the fastest Q1 lap", "Dots show each race weekend. Lines show the Theil–Sen trend.")
+        if selected:
+            chart(
+                build_team_pace_figure(segment["team_rounds"], teams[teams["team"].isin(selected)], session),
+                f"Gap to the fastest {session} lap",
+                "Dots mark timed weekends. Trend lines require at least 15 weekends spanning all three calendar thirds.",
+            )
         else:
-            st.info("Choose a team to show its qualifying trend.")
-        table(team_pace, {
-            "team": "Team", "q1_closed_pp10": ("Gap closed (pp)", "+.3f"),
-            "t1_q1_gap": ("Early gap (%)", ".2f"), "t3_q1_gap": ("Late gap (%)", ".2f"),
-            "n_gps": ("Rounds", ".0f"),
+            st.info("Choose a team to show its qualifying times.")
+        table(ranked_teams, {
+            "team": "Team", "rank": ("Rank", ".0f"), "gap_closed_pp10": ("Gain (pp / 10 rounds)", "+.3f"),
+            "n_rounds": ("Timed rounds", ".0f"), "both_cars": ("Both cars", ".0f"),
         }, "Team qualifying improvement")
     elif view == "Drivers":
-        gains = go.Figure(figures["driver_vs_teammate_gain"])
-        gains.update_traces(mode="markers", showlegend=False)
-        chart(gains, "Driver gains against the field and teammate", "Percentage points gained per 10 rounds. Hover or tap a dot for the driver.")
-        table(driver_pace.sort_values(["eligible_award", "q1_closed_pp10"], ascending=False), {
-            "driver": "Driver", "latest_team": "Team", "q1_closed_pp10": ("Gap closed (pp)", "+.3f"),
-            "n_q1_valid": ("Q1 rounds", ".0f"), "eligible_award": "Eligible",
+        paired = segment["pairs"].loc[lambda frame: frame["eligible"]]
+        chart(
+            build_driver_pace_figure(drivers, paired, session),
+            f"{session} driver gains against the field and teammate",
+            "Gains are per 10 rounds. Both the driver and the teammate pairing must meet the coverage threshold.",
+        )
+        ranked_drivers = drivers.assign(gap_closed_pp10=drivers["gap_closed_pp10"].where(drivers["eligible"]))
+        table(ranked_drivers, {
+            "driver": "Driver", "latest_team": "Team", "rank": ("Rank", ".0f"),
+            "gap_closed_pp10": ("Gain (pp / 10 rounds)", "+.3f"), "n_rounds": ("Timed rounds", ".0f"),
         }, "Driver qualifying improvement")
     else:
-        chart(figures["team_sunday_comparison"], "Qualifying and Grand Prix results", "Rolling averages use five Grands Prix. Sprint points are separate.")
-        table(team_pace.sort_values("gp_pts_gain_10", ascending=False), {
-            "team": "Team", "gp_pts_gain_10": ("Points gain per 10 rounds", "+.2f"),
-            "sunday_pos_gain_10": ("Places gained per 10 rounds", "+.2f"),
-            "gp_points_total": ("GP points", ".0f"),
+        results = ranked_teams.merge(team_pace[["team", "gp_pts_gain_10", "gp_points_total"]], on="team")
+        chart(
+            build_sunday_comparison_figure(analytics["team_sunday_trends"], results.dropna(subset=["rank"]), session),
+            f"{session} pace and Grand Prix results",
+            "Race averages use five Grands Prix and exclude Sprint points. The final plot compares race and qualifying trends.",
+        )
+        table(results.sort_values("gp_pts_gain_10", ascending=False), {
+            "team": "Team", "gap_closed_pp10": (f"{session} gain (pp)", "+.3f"),
+            "gp_pts_gain_10": ("GP points gain", "+.2f"), "gp_points_total": ("GP points", ".0f"),
         }, "Team Grand Prix trends")
-    with st.expander("How qualifying improvement is measured"):
+
+    with st.expander("Compare Q1, Q2 and Q3"):
+        group = "drivers" if view == "Drivers" else "teams"
+        comparison = compare_sessions({name: result[group] for name, result in qualifying.items()}, [label])
+        if group == "drivers":
+            hamilton = [
+                result["drivers"].set_index("driver").loc["Lewis Hamilton", "gap_closed_pp10"]
+                for result in qualifying.values()
+            ]
+            st.write(
+                f"Lewis Hamilton’s pace trend was **{hamilton[0]:+.3f}** in Q1, "
+                f"**{hamilton[1]:+.3f}** in Q2, and **{hamilton[2]:+.3f}** in Q3."
+            )
+        else:
+            q1_gain = qualifying["Q1"]["teams"].set_index("team").loc["Red Bull Racing", "gap_closed_pp10"]
+            q3_gain = qualifying["Q3"]["teams"].set_index("team").loc["Red Bull Racing", "gap_closed_pp10"]
+            st.write(
+                f"Red Bull’s gain rose from **{q1_gain:+.3f}** in Q1 to **{q3_gain:+.3f}** in Q3. "
+                "McLaren and Ferrari both went from losing ground in Q1 to closing the gap in Q3."
+            )
+        st.caption("Each ranked cell shows percentage points closed per 10 rounds followed by the number of timed weekends.")
+        table(
+            comparison, {label: label.capitalize(), "Q1": "Q1", "Q2": "Q2", "Q3": "Q3"},
+            f"{label.capitalize()} gains across qualifying sessions",
+        )
+
+    with st.expander("How qualifying pace is measured"):
         st.write(
-            "Each car’s best Q1 time is compared with the fastest Q1 time at the same Grand Prix. "
-            "Theil–Sen slopes estimate the typical change per 10 rounds. A positive value means the gap closed. "
-            "The rankings require 15 valid weekends spanning all three parts of the calendar. "
-            "Weather, traffic, fuel loads, and run plans can all affect the gap."
+            "Each lap is compared with the fastest published time from the same segment at the same Grand Prix. "
+            "A team’s weekend value averages its timed cars. The Theil–Sen slope measures the change in that gap "
+            "per 10 rounds. Positive values mean the gap closed. Rankings require at least 15 timed weekends "
+            "and coverage in each third of the calendar."
+        )
+        st.write(
+            "The field gets smaller in Q2 and Q3 as drivers are eliminated. Some teams appear with one timed car "
+            "or at a limited set of circuits. Track conditions, traffic, and run plans can affect the trends."
         )
 
 
@@ -317,35 +384,80 @@ def consistency() -> None:
 
 def teammates() -> None:
     st.title("Teammate battles")
-    st.markdown(
-        "**George Russell** made the largest qualifying turnaround against a regular teammate. "
-        "His Q1 gap to **Kimi Antonelli** shifted from a 0.225% deficit in the first third "
-        "to a 0.214% advantage in the final third. Antonelli still led the Grand Prix head-to-head 15–6."
-    )
+    session = selection("Qualifying session", list(QUALIFYING_SESSIONS), key="teammate_session")
     team = st.selectbox("Constructor", team_names)
-    pairings = analytics["teammate_q1_trends"]
-    pairings = pairings.loc[pairings["team"] == team].copy()
-    races = analytics["teammate_turnaround_series"]
+    segment = qualifying[session]
+    team_pairs = segment["pairs"].loc[lambda frame: frame["team"] == team].copy()
+    st.caption(
+        f"{int(segment['pairs']['eligible'].sum())} of {len(segment['pairs'])} season pairings "
+        f"meet the {session} threshold of {MIN_IMPROVEMENT_ROUNDS} shared timed weekends "
+        "across all three calendar thirds."
+    )
+
+    pair_keys = ["driver", "teammate"]
+    comparison = compare_sessions(
+        {name: result["pairs"].loc[result["pairs"]["team"] == team] for name, result in qualifying.items()},
+        pair_keys,
+    )
+    if team == "Mercedes":
+        russell = [
+            result["pairs"].set_index(["driver", "teammate"]).loc[("George Russell", "Kimi Antonelli")]
+            for result in qualifying.values()
+        ]
+        st.markdown(
+            f"**George Russell** closed on **Kimi Antonelli** by **{russell[0].gap_closed_pp10:+.3f}** in Q1, "
+            f"**{russell[1].gap_closed_pp10:+.3f}** in Q2, and **{russell[2].gap_closed_pp10:+.3f}** in Q3, "
+            "measured in percentage points per 10 rounds. Antonelli led their final qualifying record 13–10 "
+            "and their Grand Prix record 15–6."
+        )
+        pairing = team_pairs.iloc[0]
+        st.caption(
+            f"Russell’s mean {session} gap to Antonelli went from {pairing.early_gap_pct:+.3f} pp "
+            f"in the first third to {pairing.late_gap_pct:+.3f} pp in the last third."
+        )
+
+    races = segment["pair_rounds"]
     trend = go.Figure()
-    for pair in pairings.itertuples():
-        series = races.loc[
-            (races["team"] == team) & (races["driver"] == pair.driver_a) & (races["teammate"] == pair.driver_b)
+    for pair in team_pairs.loc[team_pairs["n_rounds"] > 0].itertuples(index=False):
+        laps = races.loc[
+            (races["team"] == team) & (races["driver"] == pair.driver) & (races["teammate"] == pair.teammate)
         ].set_index("round_num").reindex(range(1, TOTAL_ROUNDS + 1))
         trend.add_scatter(
-            x=series.index, y=series["q1_gap_diff_vs_teammate"], mode="lines+markers",
-            name=f"{pair.driver_a.split()[-1]} / {pair.driver_b.split()[-1]}",
-            customdata=series["grand_prix"],
-            hovertemplate=f"{pair.driver_a} vs {pair.driver_b}<br>%{{customdata}} · %{{y:+.3f}} pp<extra></extra>",
+            x=laps.index, y=laps["gap_pct"], mode="lines+markers",
+            name=f"{pair.driver.split()[-1]} / {pair.teammate.split()[-1]}",
+            customdata=laps["grand_prix"],
+            hovertemplate=f"{pair.driver} vs {pair.teammate}<br>%{{customdata}} · %{{y:+.3f}} pp<extra></extra>",
         )
-    trend.add_hline(y=0, line_dash="dash", line_color="#94a3b8")
-    trend.update_layout(height=365, xaxis_title="Round", yaxis_title="Q1 gap (pp)")
-    chart(trend, f"{team} qualifying head-to-head", "A negative value means the first-named driver was faster. Gaps mark weekends without a comparable lap.")
-    pairings["pair"] = pairings["driver_a"] + " / " + pairings["driver_b"]
-    table(pairings, {
-        "pair": "Pairing", "comparable_q1_rounds": ("Q1 rounds", ".0f"),
-        "gaining_driver": "Driver who gained", "abs_turnaround_pp10": ("Gain (pp / 10 rounds)", ".3f"),
-        "qual_pos_h2h": "Qualifying record", "race_cls_h2h": "Race record",
+    if trend.data:
+        trend.add_hline(y=0, line_dash="dash", line_color="#94a3b8")
+        trend.update_layout(height=365, xaxis_title="Round", yaxis_title=f"{session} gap (pp)")
+        chart(
+            trend, f"{team} {session} head-to-head",
+            "Below zero, the first-named driver was faster. Breaks in the line mark weekends without two comparable laps.",
+        )
+    else:
+        st.info(f"{team} had zero weekends with both teammates timed in {session}.")
+
+    team_pairs["pair"] = team_pairs["driver"] + " / " + team_pairs["teammate"]
+    team_pairs["gain"] = team_pairs["gap_closed_pp10"].where(team_pairs["eligible"])
+    team_pairs["lap_record"] = (
+        team_pairs["driver_wins"].astype(str) + "–" + team_pairs["teammate_wins"].astype(str)
+    ).where(team_pairs["n_rounds"] > 0)
+    st.caption("A positive gain means the first driver closed on the second. Lap records follow the same order.")
+    table(team_pairs, {
+        "pair": "Pairing", "n_rounds": ("Shared rounds", ".0f"),
+        "gain": ("Gain (pp / 10 rounds)", "+.3f"), "lap_record": f"{session} lap wins", "eligible": "Eligible",
     }, f"{team} teammate results")
+
+    with st.expander("Compare Q1, Q2 and Q3"):
+        comparison["pair"] = comparison["driver"] + " / " + comparison["teammate"]
+        st.caption("Each gain is in percentage points per 10 rounds, followed by the number of shared timed weekends.")
+        table(comparison, {"pair": "Pairing", "Q1": "Q1", "Q2": "Q2", "Q3": "Q3"}, f"{team} gains by session")
+
+    with st.expander("Final qualifying and race records"):
+        records = analytics["teammate_q1_trends"]
+        records = records.loc[records["team"] == team].assign(pair=lambda frame: frame["driver_a"] + " / " + frame["driver_b"])
+        table(records, {"pair": "Pairing", "qual_pos_h2h": "Final qualifying", "race_cls_h2h": "Grand Prix"}, f"{team} season head-to-head")
 
 
 def predictions() -> None:

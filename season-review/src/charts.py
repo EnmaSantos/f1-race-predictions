@@ -9,7 +9,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from .config import TEAM_COLORS
+from .config import TEAM_COLORS, TOTAL_ROUNDS
 
 
 def base_layout(title: str, height: int = 420, yaxis_title: str = "", xaxis_title: str = "") -> dict[str, Any]:
@@ -30,6 +30,147 @@ def base_layout(title: str, height: int = 420, yaxis_title: str = "", xaxis_titl
 
 def team_color(team: str) -> str:
     return TEAM_COLORS.get(team, "#475569")
+
+
+def build_team_pace_figure(
+    team_rounds: pd.DataFrame,
+    trends: pd.DataFrame,
+    session: str,
+    *,
+    visible_teams: set[str] | None = None,
+) -> go.Figure:
+    """Show each timed team-weekend and the fitted trend for eligible teams."""
+    fig = go.Figure()
+    for trend in trends.itertuples(index=False):
+        team = trend.team
+        rounds = team_rounds.loc[team_rounds["team"] == team].dropna(subset=["gap_pct"]).sort_values("round_num")
+        if rounds.empty:
+            continue
+
+        color = team_color(team)
+        visible = True if visible_teams is None or team in visible_teams else "legendonly"
+        fig.add_scatter(
+            x=rounds["round_num"], y=rounds["gap_pct"], mode="markers", name=team,
+            legendgroup=team, showlegend=not trend.eligible, visible=visible,
+            marker={"color": color, "size": 6, "opacity": 0.58},
+            customdata=rounds["grand_prix"],
+            hovertemplate=f"<b>{team}</b><br>R%{{x}} %{{customdata}}<br>{session} gap: %{{y:.2f}}%<extra></extra>",
+        )
+        if trend.eligible:
+            slope = -trend.gap_closed_pp10 / 10
+            intercept = rounds["gap_pct"].median() - slope * rounds["round_num"].median()
+            limits = [rounds["round_num"].iloc[0], rounds["round_num"].iloc[-1]]
+            fig.add_scatter(
+                x=limits, y=[intercept + slope * num for num in limits], mode="lines",
+                name=team, legendgroup=team, visible=visible, line={"color": color, "width": 2.7},
+                hovertemplate=f"<b>{team}</b><br>Trend: {trend.gap_closed_pp10:+.3f} pp / 10 rounds<extra></extra>",
+            )
+
+    fig.update_layout(**base_layout(f"{session} Gap to the Fastest Lap by Round", 420, f"{session} gap (%)", "Round"))
+    fig.update_xaxes(range=[0.5, TOTAL_ROUNDS + 0.5], dtick=4, tick0=1)
+    return fig
+
+
+def build_driver_pace_figure(
+    driver_trends: pd.DataFrame, pair_trends: pd.DataFrame, session: str, *, show_labels: bool = False
+) -> go.Figure:
+    """Compare each eligible driver against the field and their longest timed pairing."""
+    paired = pair_trends[["driver", "teammate", "gap_closed_pp10", "n_rounds"]].rename(
+        columns={"gap_closed_pp10": "gain_on_teammate", "n_rounds": "pair_rounds"}
+    )
+    reverse = paired.rename(columns={"driver": "teammate", "teammate": "driver"}).assign(
+        gain_on_teammate=-paired["gain_on_teammate"]
+    )
+    opponent = (
+        pd.concat([paired, reverse]).dropna(subset=["gain_on_teammate"])
+        .sort_values(["pair_rounds", "teammate"], ascending=[False, True]).drop_duplicates("driver")
+    )
+    drivers = driver_trends.loc[driver_trends["eligible"]].merge(opponent, on="driver")
+    fig = go.Figure()
+    for team, group in drivers.groupby("latest_team"):
+        fig.add_scatter(
+            x=group["gap_closed_pp10"], y=group["gain_on_teammate"],
+            mode="markers+text" if show_labels else "markers", name=team, showlegend=show_labels,
+            text=group["driver_code"], textposition="top center",
+            marker={"color": team_color(team), "size": 10, "line": {"width": 1, "color": "#0f172a"}},
+            customdata=group[["driver", "teammate", "n_rounds", "pair_rounds"]].to_numpy(),
+            hovertemplate=(
+                "<b>%{customdata[0]}</b> vs %{customdata[1]}"
+                "<br>Field gain: %{x:+.3f} pp / 10 (%{customdata[2]} rounds)"
+                "<br>Teammate gain: %{y:+.3f} pp / 10 (%{customdata[3]} rounds)<extra></extra>"
+            ),
+        )
+    fig.add_hline(y=0, line_dash="dash", line_color="#94a3b8")
+    fig.add_vline(x=0, line_dash="dash", line_color="#94a3b8")
+    fig.update_layout(**base_layout(f"{session} Gains Against the Field and Teammate", 420, "Teammate gain (pp)", "Field gain (pp)"))
+    return fig
+
+
+def build_sunday_comparison_figure(team_sunday: pd.DataFrame, team_trends: pd.DataFrame, session: str) -> go.Figure:
+    """Show race scoring alongside the selected qualifying segment."""
+    fig_sun = make_subplots(
+        rows=3,
+        cols=1,
+        subplot_titles=(
+            "Grand Prix points",
+            "Grand Prix finishing position",
+            "Qualifying pace vs. race points",
+        ),
+        vertical_spacing=0.12,
+    )
+    for team in ["Mercedes", "Ferrari", "Red Bull Racing", "McLaren", "Racing Bulls", "Aston Martin"]:
+        sub = team_sunday[team_sunday["team"] == team].sort_values("round_num")
+        fig_sun.add_trace(
+            go.Scatter(
+                x=sub["round_num"],
+                y=sub["trailing5_gp_points_mean"],
+                mode="lines+markers",
+                name=team,
+                legendgroup=team,
+                line={"color": team_color(team), "width": 2.3},
+                marker={"size": 4},
+            ),
+            row=1,
+            col=1,
+        )
+        fig_sun.add_trace(
+            go.Scatter(
+                x=sub["round_num"],
+                y=sub["trailing5_median_pos_mean"],
+                mode="lines+markers",
+                name=team,
+                legendgroup=team,
+                showlegend=False,
+                line={"color": team_color(team), "width": 2.3},
+                marker={"size": 4},
+            ),
+            row=2,
+            col=1,
+        )
+    for r in team_trends.itertuples(index=False):
+        fig_sun.add_trace(
+            go.Scatter(
+                x=[r.gap_closed_pp10],
+                y=[r.gp_pts_gain_10],
+                mode="markers",
+                showlegend=False,
+                marker={"color": team_color(r.team), "size": 10},
+                hovertemplate=f"<b>{r.team}</b><br>{session} gain: %{{x:+.3f}} pp/10<br>GP pts slope: %{{y:+.2f}} pts/10<extra></extra>",
+            ),
+            row=3,
+            col=1,
+        )
+    fig_sun.add_hline(y=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
+    fig_sun.add_vline(x=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
+    fig_sun.update_layout(**base_layout("Grand Prix Results and Qualifying Pace", 740))
+    fig_sun.update_xaxes(title_text="Round", dtick=4, row=1, col=1)
+    fig_sun.update_yaxes(title_text="Mean points", row=1, col=1)
+    fig_sun.update_xaxes(title_text="Round", dtick=4, row=2, col=1)
+    fig_sun.update_yaxes(title_text="Mean finish", autorange="reversed", row=2, col=1)
+    fig_sun.update_xaxes(title_text=f"{session} gain (pp / 10 rounds)", row=3, col=1)
+    fig_sun.update_yaxes(title_text="GP points gain / 10 rounds", row=3, col=1)
+    return fig_sun
+
 
 
 def build_all_season_figures(
@@ -85,78 +226,22 @@ def build_all_season_figures(
     fig_split.update_layout(barmode="stack")
     figs["constructor_split"] = fig_split
 
-    # 3. Team Q1 Pace Improvement (dots per round + Theil-Sen trend lines)
     team_sunday = analytics["team_sunday_trends"]
-    team_q1 = analytics["team_q1_improvement"]
-    fig_tq1 = go.Figure()
-    focus_teams = {"Aston Martin", "Red Bull Racing", "McLaren", "Mercedes", "Ferrari", "Williams"}
-    for team in team_q1["team"]:
-        sub = team_sunday[team_sunday["team"] == team].dropna(subset=["team_q1_gap_pct"]).sort_values("round_num")
-        visible: Any = True if team in focus_teams else "legendonly"
-        x = sub["round_num"].to_numpy()
-        y = sub["team_q1_gap_pct"].to_numpy()
-        fig_tq1.add_trace(
-            go.Scatter(
-                x=x,
-                y=y,
-                mode="markers",
-                name=f"{team} (rounds)",
-                legendgroup=team,
-                showlegend=False,
-                visible=visible,
-                marker={"color": team_color(team), "size": 6, "opacity": 0.55},
-                customdata=sub["grand_prix"],
-                hovertemplate=f"<b>{team}</b><br>R%{{x}} %{{customdata}}<br>Team Q1 gap: %{{y:.2f}}%<extra></extra>",
-            )
-        )
-        slope_pp10 = float(team_q1.loc[team_q1["team"] == team, "q1_closed_pp10"].iloc[0])
-        slope_per_r = -slope_pp10 / 10.0
-        intercept = float(np.median(y) - slope_per_r * np.median(x))
-        fig_tq1.add_trace(
-            go.Scatter(
-                x=[1, 23],
-                y=[intercept + slope_per_r * 1, intercept + slope_per_r * 23],
-                mode="lines",
-                name=f"{team} ({slope_pp10:+.2f} pp/10)",
-                legendgroup=team,
-                visible=visible,
-                line={"color": team_color(team), "width": 2.8},
-            )
-        )
-    fig_tq1.add_vrect(x0=0.5, x1=8.5, fillcolor="#e2e8f0", opacity=0.2, line_width=0, annotation_text="T1 (R1-8)", annotation_position="top left")
-    fig_tq1.add_vrect(x0=16.5, x1=23.5, fillcolor="#e2e8f0", opacity=0.2, line_width=0, annotation_text="T3 (R17-23)", annotation_position="top left")
-    fig_tq1.update_layout(**base_layout("Team Q1 % Gap to Fastest by Round (Dots + Theil-Sen Trend; Lower = Faster)", 470, "Q1 % Gap to Fastest", "Round"))
-    fig_tq1.update_xaxes(dtick=2)
-    figs["team_q1_trend"] = fig_tq1
-
-    # 4. Driver Q1 Improvement vs Teammate Q1 Gain
-    driver_q1 = analytics["driver_q1_improvement"]
-    tm_trends = analytics["teammate_q1_trends"]
-    tm_rows = []
-    for _, r in tm_trends.iterrows():
-        tm_rows.append({"driver": r["driver_a"], "teammate": r["driver_b"], "gain_on_tm": r["driver_a_gain_on_b_pp10"], "n_cmp": r["comparable_q1_rounds"]})
-        tm_rows.append({"driver": r["driver_b"], "teammate": r["driver_a"], "gain_on_tm": -r["driver_a_gain_on_b_pp10"], "n_cmp": r["comparable_q1_rounds"]})
-    tm_lookup = pd.DataFrame(tm_rows).sort_values("n_cmp", ascending=False).groupby("driver", as_index=False).first()
-    dq_plot = driver_q1[driver_q1["eligible_award"]].merge(tm_lookup, on="driver", how="left")
-    fig_dq1 = go.Figure()
-    for team, grp in dq_plot.groupby("latest_team"):
-        fig_dq1.add_trace(
-            go.Scatter(
-                x=grp["q1_closed_pp10"],
-                y=grp["gain_on_tm"],
-                mode="markers+text",
-                name=team,
-                text=grp["driver_code"],
-                textposition="top center",
-                marker={"color": team_color(team), "size": 11, "line": {"width": 1, "color": "#0f172a"}},
-                customdata=np.stack([grp["driver"], grp["teammate"].fillna(""), grp["n_q1_valid"], grp["n_cmp"].fillna(0)], axis=-1),
-                hovertemplate="<b>%{customdata[0]}</b> (vs %{customdata[1]})<br>Field Q1 Gain: %{x:+.3f} pp/10 (n=%{customdata[2]})<br>Teammate Gain: %{y:+.3f} pp/10 (n=%{customdata[3]})<extra></extra>",
-            )
-        )
-    fig_dq1.add_hline(y=0, line_dash="dash", line_color="#94a3b8")
-    fig_dq1.add_vline(x=0, line_dash="dash", line_color="#94a3b8")
-    fig_dq1.update_layout(**base_layout("Driver Field Q1 Gain vs Teammate Q1 Gain (Eligible >=15 & 3 Thirds)", 450, "Gain vs Primary Teammate (pp / 10 rounds)", "Q1 Gap Closed vs Field (pp / 10 rounds)"))
-    figs["driver_vs_teammate_gain"] = fig_dq1
+    team_q1 = analytics["team_q1_improvement"].rename(
+        columns={"q1_closed_pp10": "gap_closed_pp10", "eligible_award": "eligible"}
+    )
+    figs["team_q1_trend"] = build_team_pace_figure(
+        team_sunday.rename(columns={"team_q1_gap_pct": "gap_pct"}), team_q1, "Q1",
+        visible_teams={"Aston Martin", "Red Bull Racing", "McLaren", "Mercedes", "Ferrari", "Williams"},
+    )
+    driver_q1 = analytics["driver_q1_improvement"].rename(
+        columns={"q1_closed_pp10": "gap_closed_pp10", "eligible_award": "eligible", "n_q1_valid": "n_rounds"}
+    )
+    pairs = analytics["teammate_q1_trends"].rename(columns={
+        "driver_a": "driver", "driver_b": "teammate",
+        "driver_a_gain_on_b_pp10": "gap_closed_pp10", "comparable_q1_rounds": "n_rounds",
+    })
+    figs["driver_vs_teammate_gain"] = build_driver_pace_figure(driver_q1, pairs, "Q1", show_labels=True)
 
     # 5. Driver Consistency Matrix
     cons = analytics["driver_consistency"]
@@ -184,69 +269,7 @@ def build_all_season_figures(
     fig_cons.update_layout(**base_layout("Consistency Matrix: Race Finish IQR vs Q1 Pace IQR (Lower-Left = Steadiest)", 450, "Q1 gap IQR (pp)", "Finish IQR (places)"))
     figs["consistency_matrix"] = fig_cons
 
-    # 6. Team Sunday Points + Median Finish Trailing 5-Race Means + Qualifying vs Sunday Slope
-    fig_sun = make_subplots(
-        rows=3,
-        cols=1,
-        subplot_titles=(
-            "Grand Prix points",
-            "Grand Prix finishing position",
-            "Qualifying pace vs. race points",
-        ),
-        vertical_spacing=0.12,
-    )
-    for team in ["Mercedes", "Ferrari", "Red Bull Racing", "McLaren", "Racing Bulls", "Aston Martin"]:
-        sub = team_sunday[team_sunday["team"] == team].sort_values("round_num")
-        fig_sun.add_trace(
-            go.Scatter(
-                x=sub["round_num"],
-                y=sub["trailing5_gp_points_mean"],
-                mode="lines+markers",
-                name=team,
-                legendgroup=team,
-                line={"color": team_color(team), "width": 2.3},
-                marker={"size": 4},
-            ),
-            row=1,
-            col=1,
-        )
-        fig_sun.add_trace(
-            go.Scatter(
-                x=sub["round_num"],
-                y=sub["trailing5_median_pos_mean"],
-                mode="lines+markers",
-                name=team,
-                legendgroup=team,
-                showlegend=False,
-                line={"color": team_color(team), "width": 2.3},
-                marker={"size": 4},
-            ),
-            row=2,
-            col=1,
-        )
-    for _, r in team_q1.iterrows():
-        fig_sun.add_trace(
-            go.Scatter(
-                x=[r["q1_closed_pp10"]],
-                y=[r["gp_pts_gain_10"]],
-                mode="markers",
-                showlegend=False,
-                marker={"color": team_color(r["team"]), "size": 10},
-                hovertemplate=f"<b>{r['team']}</b><br>Q1 slope: %{{x:+.3f}} pp/10<br>GP pts slope: %{{y:+.2f}} pts/10<extra></extra>",
-            ),
-            row=3,
-            col=1,
-        )
-    fig_sun.add_hline(y=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
-    fig_sun.add_vline(x=0, line_dash="dash", line_color="#94a3b8", row=3, col=1)
-    fig_sun.update_layout(**base_layout("Grand Prix Results and Qualifying Pace", 740))
-    fig_sun.update_xaxes(title_text="Round", dtick=4, row=1, col=1)
-    fig_sun.update_yaxes(title_text="Mean points", row=1, col=1)
-    fig_sun.update_xaxes(title_text="Round", dtick=4, row=2, col=1)
-    fig_sun.update_yaxes(title_text="Mean finish", autorange="reversed", row=2, col=1)
-    fig_sun.update_xaxes(title_text="Q1 gain (pp / 10 rounds)", row=3, col=1)
-    fig_sun.update_yaxes(title_text="GP points gain / 10 rounds", row=3, col=1)
-    figs["team_sunday_comparison"] = fig_sun
+    figs["team_sunday_comparison"] = build_sunday_comparison_figure(team_sunday, team_q1, "Q1")
 
     # 7. Ground Gained by Starting Band
     bands = analytics["ground_gained_by_band"]

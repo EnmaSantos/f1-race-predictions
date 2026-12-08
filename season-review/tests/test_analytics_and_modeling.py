@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import duckdb
 import numpy as np
+import pytest
 
-from src.analytics import compute_theil_sen_10, run_analytics
+from src.analytics import build_qualifying_sessions, compute_theil_sen_10, run_analytics
+from src.config import DUCKDB_PATH
 from src.modeling import run_modeling_backtest
 
 
@@ -36,6 +39,35 @@ def test_analytics_thresholds_and_loo_stability() -> None:
     team_q1_row = loo[loo["metric"].str.startswith("Team Q1 Pace Improvement (pp/10")].iloc[0]
     assert team_q1_row["leader"] == "Aston Martin"
     assert int(team_q1_row["stays_first_runs"]) == 23
+
+
+def test_qualifying_sessions_use_their_own_timed_rounds() -> None:
+    with duckdb.connect(str(DUCKDB_PATH), read_only=True) as con:
+        driver_rounds = con.sql("SELECT * FROM v_driver_weekend_clean").df()
+        teammate_rounds = con.sql("SELECT * FROM v_driver_vs_teammate").df()
+    sessions = build_qualifying_sessions(driver_rounds, teammate_rounds)
+    expected = {
+        "Q1": (11, 22, 11, "Aston Martin", "Fernando Alonso", 23, 0.265900),
+        "Q2": (9, 16, 7, "Red Bull Racing", "Liam Lawson", 22, 0.317526),
+        "Q3": (5, 9, 4, "Racing Bulls", "Isack Hadjar", 22, 0.064140),
+    }
+    for session, (n_teams, n_drivers, n_pairs, team, driver, n_mercedes, gain) in expected.items():
+        result = sessions[session]
+        assert result["teams"]["eligible"].sum() == n_teams
+        assert result["drivers"]["eligible"].sum() == n_drivers
+        assert result["pairs"]["eligible"].sum() == n_pairs
+        assert result["teams"].iloc[0]["team"] == team
+        assert result["drivers"].iloc[0]["driver"] == driver
+        mercedes = result["pairs"].set_index("team").loc["Mercedes"]
+        assert mercedes["n_rounds"] == n_mercedes
+        assert mercedes["gap_closed_pp10"] == pytest.approx(gain, abs=1e-6)
+
+    q3 = sessions["Q3"]["teams"].set_index("team")
+    assert q3.loc["Red Bull Racing", "gap_closed_pp10"] == pytest.approx(0.244010, abs=1e-6)
+    assert q3.loc["Williams", "n_rounds"] == 2
+    assert not q3.loc["Williams", "eligible"]
+    assert q3["rank"].isna().sum() == 6
+    assert q3.loc["Cadillac", "n_rounds"] == 0
 
 
 def test_chronological_modeling_no_leakage_and_brier() -> None:

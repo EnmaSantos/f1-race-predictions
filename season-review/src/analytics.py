@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, TypedDict
 
 import duckdb
 import numpy as np
@@ -185,6 +185,103 @@ def _teammate_pair_table(tm_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(
         ["eligible_headline", "abs_turnaround_pp10"], ascending=[False, False]
     ).reset_index(drop=True)
+
+
+QUALIFYING_SESSIONS = ("Q1", "Q2", "Q3")
+
+
+class QualifyingSession(TypedDict):
+    team_rounds: pd.DataFrame
+    teams: pd.DataFrame
+    drivers: pd.DataFrame
+    pair_rounds: pd.DataFrame
+    pairs: pd.DataFrame
+
+
+def _qualifying_trends(round_data: pd.DataFrame, identifiers: list[str]) -> pd.DataFrame:
+    """Fit a pace trend using timed rounds and record the coverage of each sample."""
+    records = []
+    for values, group in round_data.groupby(identifiers):
+        timed = group.dropna(subset=["gap_pct"])
+        coverage = _thirds_summary(timed, "gap_pct")
+        records.append({
+            **dict(zip(identifiers, values)),
+            "n_rounds": len(timed),
+            "eligible": len(timed) >= MIN_IMPROVEMENT_ROUNDS and coverage["thirds_covered"] == 3,
+            "gap_closed_pp10": compute_theil_sen_10(timed["round_num"].to_numpy(), timed["gap_pct"].to_numpy()),
+            "early_gap_pct": coverage["t1_mean"],
+            "late_gap_pct": coverage["t3_mean"],
+        })
+    return pd.DataFrame.from_records(
+        records,
+        columns=[*identifiers, "n_rounds", "eligible", "gap_closed_pp10", "early_gap_pct", "late_gap_pct"],
+    )
+
+
+def _rank_qualifying_trends(trends: pd.DataFrame) -> pd.DataFrame:
+    trends = trends.copy()
+    eligible_gains = trends["gap_closed_pp10"].where(trends["eligible"])
+    trends["rank"] = eligible_gains.rank(ascending=False, method="min").astype("Int64")
+    return trends.sort_values(["rank", "n_rounds"], ascending=[True, False])
+
+
+def build_qualifying_sessions(
+    driver_rounds: pd.DataFrame, teammate_rounds: pd.DataFrame
+) -> dict[str, QualifyingSession]:
+    """Calculate Q1, Q2 and Q3 independently from the published lap times."""
+    round_columns = ["round_num", "grand_prix", "calendar_third"]
+    pair_keys = ["team", "driver", "teammate"]
+    pair_entries = teammate_rounds.loc[
+        teammate_rounds["driver"] < teammate_rounds["teammate"], [*round_columns, *pair_keys]
+    ]
+    driver_info = (
+        driver_rounds.sort_values("round_num").drop_duplicates("driver", keep="last")
+        [["driver", "team", "driver_code"]].rename(columns={"team": "latest_team"})
+    )
+
+    results: dict[str, QualifyingSession] = {}
+    for session in QUALIFYING_SESSIONS:
+        seconds = driver_rounds[f"{session.lower()}_seconds"]
+        seconds = seconds.where(np.isfinite(seconds) & seconds.gt(0))
+        fastest = seconds.groupby(driver_rounds["round_num"]).transform("min")
+        timed_entries = driver_rounds[[*round_columns, "team", "driver"]].assign(
+            gap_pct=100.0 * (seconds / fastest - 1.0)
+        )
+        team_rounds = timed_entries.groupby(["team", *round_columns], as_index=False).agg(
+            gap_pct=("gap_pct", "mean"), timed_cars=("gap_pct", "count")
+        )
+        both_timed = (
+            team_rounds.assign(both_timed=team_rounds["timed_cars"].eq(2))
+            .groupby("team", as_index=False).agg(both_cars=("both_timed", "sum"))
+        )
+        teams = _rank_qualifying_trends(_qualifying_trends(team_rounds, ["team"]).merge(both_timed, on="team"))
+        drivers = _rank_qualifying_trends(_qualifying_trends(timed_entries, ["driver"]).merge(driver_info, on="driver"))
+
+        gaps = timed_entries[["round_num", "team", "driver", "gap_pct"]]
+        pairs_by_round = pair_entries.merge(gaps, on=["round_num", "team", "driver"], validate="many_to_one")
+        pairs_by_round = pairs_by_round.merge(
+            gaps.rename(columns={"driver": "teammate", "gap_pct": "teammate_gap_pct"}),
+            on=["round_num", "team", "teammate"], validate="many_to_one",
+        )
+        pairs_by_round["gap_pct"] -= pairs_by_round.pop("teammate_gap_pct")
+        pair_records = (
+            pairs_by_round.assign(
+                driver_wins=pairs_by_round["gap_pct"].lt(0),
+                teammate_wins=pairs_by_round["gap_pct"].gt(0),
+            )
+            .groupby(pair_keys, as_index=False).agg(
+                driver_wins=("driver_wins", "sum"), teammate_wins=("teammate_wins", "sum")
+            )
+        )
+        pairs = _qualifying_trends(pairs_by_round, pair_keys).merge(pair_records, on=pair_keys)
+        results[session] = QualifyingSession(
+            team_rounds=team_rounds,
+            teams=teams,
+            drivers=drivers,
+            pair_rounds=pairs_by_round,
+            pairs=pairs,
+        )
+    return results
 
 
 def _leave_one_gp_out(
