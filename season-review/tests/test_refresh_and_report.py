@@ -72,14 +72,15 @@ def test_explorer_figures_and_streamlit_app() -> None:
     assert not at.exception
     assert len(at.metric) >= 6
 
-    # Switch through key pages in Streamlit sidebar radio
+    # Switch through key chapters in Streamlit sidebar radio
     for page_name in [
-        "Season Overview",
-        "Season-Wide Rankings",
-        "4 Key Highlights",
-        "Driver & Team Explorer",
-        "NYTKM Modeling Backtest",
-        "Methodology & SQL",
+        "Act I · Data Foundation",
+        "Act II · Qualifying Illusion",
+        "Act III · 485–484 Championship Fight",
+        "Act IV · Consistency & Missed Points",
+        "Act V · Teammate Turnaround",
+        "Act VI · NYTKM Modeling Backtest",
+        "Act VII · Explorer & SQL Audit",
     ]:
         at.sidebar.radio[0].set_value(page_name).run()
         assert not at.exception

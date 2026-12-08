@@ -8,8 +8,8 @@ round_num,race_date,grand_prix,team,is_sprint_weekend,team_gp_points,team_sprint
 1,2026-03-08,Australia,Audi,False,2.0,0.0,2.0,2.0,0.0,2.0
 1,2026-03-08,Australia,Alpine,False,1.0,0.0,1.0,1.0,0.0,1.0
 1,2026-03-08,Australia,Aston Martin,False,0.0,0.0,0.0,0.0,0.0,0.0
-1,2026-03-08,Australia,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
 1,2026-03-08,Australia,Williams,False,0.0,0.0,0.0,0.0,0.0,0.0
+1,2026-03-08,Australia,Cadillac,False,0.0,0.0,0.0,0.0,0.0,0.0
 2,2026-03-15,China,Mercedes,True,43.0,12.0,55.0,86.0,12.0,98.0
 2,2026-03-15,China,Ferrari,True,27.0,13.0,40.0,54.0,13.0,67.0
 2,2026-03-15,China,McLaren,True,0.0,8.0,8.0,10.0,8.0,18.0
@@ -25,8 +25,8 @@ round_num,race_date,grand_prix,team,is_sprint_weekend,team_gp_points,team_sprint
 3,2026-03-29,Japan,Ferrari,False,23.0,0.0,23.0,77.0,13.0,90.0
 3,2026-03-29,Japan,McLaren,False,28.0,0.0,28.0,38.0,8.0,46.0
 3,2026-03-29,Japan,Haas F1 Team,False,1.0,0.0,1.0,17.0,1.0,18.0
-3,2026-03-29,Japan,Red Bull Racing,False,4.0,0.0,4.0,16.0,0.0,16.0
 3,2026-03-29,Japan,Alpine,False,6.0,0.0,6.0,16.0,0.0,16.0
+3,2026-03-29,Japan,Red Bull Racing,False,4.0,0.0,4.0,16.0,0.0,16.0
 3,2026-03-29,Japan,Racing Bulls,False,2.0,0.0,2.0,12.0,2.0,14.0
 3,2026-03-29,Japan,Williams,False,0.0,0.0,0.0,2.0,0.0,2.0
 3,2026-03-29,Japan,Audi,False,0.0,0.0,0.0,2.0,0.0,2.0

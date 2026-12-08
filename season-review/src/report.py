@@ -854,7 +854,7 @@ def generate_html_report(
 
   <header class="hero">
     <div class="container">
-      <p class="eyebrow">2026 Formula 1 Season Review · NYTKM Data Science Portfolio</p>
+      <p class="eyebrow"><a href="https://enmasantos.dev/" style="color:#5be0b6;text-decoration:none;">← enmasantos.dev</a> · 2026 Formula 1 Season Case Study</p>
       <h1 id="main-content" tabindex="-1">Who Got Faster, Who Delivered Consistently, and When Did the Championship Change?</h1>
       <p class="subtitle">
         Complete 23-Grand-Prix audit across all 506 driver-weekend records, 25 drivers, 11 constructors, and 6 Sprints (Australia through Abu Dhabi).
