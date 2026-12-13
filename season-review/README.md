@@ -4,6 +4,10 @@
 
 A complete, reproducible end-to-end review of the 2026 Formula 1 World Championship across all **23 Grands Prix** (Australia through Abu Dhabi), **25 drivers**, **11 constructors**, and **6 Sprints** (**506 driver-weekend records**). The analysis uses **Python**, **DuckDB SQL**, **scikit-learn**, **SciPy**, **FastF1**, and **Plotly**.
 
+[![Red Bull closed an 83-point gap to McLaren after Italy, tied twice and took third by one point in Abu Dhabi](../docs/points-fight.png)](data/processed/constructors_fight_rb_mclaren.csv)
+
+*The bars show Red Bull’s cumulative lead or deficit after each Grand Prix, including Sprint points. Select the chart for the underlying data.*
+
 ---
 
 ## Key Verified Findings

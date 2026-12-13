@@ -1,76 +1,47 @@
-# F1 Race Prediction Models
+# Formula 1 season review and race predictions
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/EnmaSantos/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb)
+McLaren led Red Bull by **83 points** after Italy. Ten rounds later, Red Bull took third in the 2026 Constructors’ Championship by **one point**. This project traces the comeback and tests how much recent form helps predict a top-10 finish.
 
-Colab-ready Formula 1 qualifying and race predictions using FastF1 timing data,
-current-weekend practice pace, and rolling driver/team form.
+**[Open the interactive dashboard](https://enmasantos-f1-2026.streamlit.app/)** · [Methods and results](season-review/README.md) · [Run locally](#run-the-dashboard) · [Weekend notebook](#single-weekend-forecast)
 
-The first notebook targets the **2026 Barcelona-Catalunya Grand Prix
-(June 12-14, 2026)**. It automatically refreshes available sessions, so FP3,
-qualifying, and race results are picked up after they are published.
+[![Red Bull’s cumulative points relative to McLaren over 23 rounds. McLaren led by 83 after Italy. The teams tied in Austin and Qatar before Red Bull finished ahead 485 to 484.](docs/points-fight.png)](season-review/data/processed/constructors_fight_rb_mclaren.csv)
 
-## 2026 Season Review & Streamlit Website
+*Each bar shows Red Bull’s cumulative points minus McLaren’s after that weekend, including Sprints. Select the chart to inspect the underlying results.*
 
-See [`season-review/README.md`](season-review/README.md) for the complete 23-Grand-Prix 2026 season review (DuckDB SQL rankings, leave-one-GP-out checks, Red Bull vs. McLaren 485–484 fight, chronological top-10 backtest, standalone HTML report, and Streamlit web app):
+## Explore the season
 
-- [Interactive dashboard](https://enmasantos-f1-2026.streamlit.app/)
-- Download the standalone HTML report from **Data & methods** in the dashboard.
-- **Full Pipeline CLI:** `cd season-review && python -m src.cli all`
+- **Points fight** — Start at round 13, then follow the gap to Austin and Qatar. The teams entered Abu Dhabi tied at 456. Red Bull scored 29 points to McLaren’s 28.
+- **Model** — Compare two forecasts for the same drivers. One uses grid position alone. The other adds the driver’s top-10 rate and the team’s Q1 gap over the previous three Grands Prix.
+- **Data** — Download the standalone HTML report or inspect the [processed tables](season-review/data/processed/). The season covers 23 Grands Prix, six Sprints, 25 drivers and 11 constructors.
 
-## Notebook
+## Did recent form improve the forecast?
 
-Open `f1_weekend_predictions.ipynb` in VS Code, then:
+I trained both logistic regression models on earlier weekends and evaluated the next race, then advanced one round and repeated. Across **330 driver starts in rounds 9–23**, adding recent form reduced prediction error in **12 of 15 races**.
 
-1. Click **Select Kernel**.
-2. Choose **Colab**.
-3. Choose **New Colab Server** to select a GPU and High-RAM runtime.
-4. Sign in with the Google account that owns the Colab Pro subscription.
-5. Select the new server and run the notebook from top to bottom.
+| Pre-race information | Mean Brier score |
+| --- | ---: |
+| Starting grid | 0.1570 |
+| Starting grid and recent form | **0.1374** |
 
-The official `Google.colab` VS Code extension is installed on this machine. A
-Colab runtime is remote, so generated files live in the runtime until they are
-downloaded or copied to Google Drive.
+The Brier score measures the average squared difference between a predicted probability and the observed outcome. Lower is better. This comparison covers one season. [Inspect the race-by-race scores](season-review/data/processed/model_weekend_evaluation.csv) or [read the model code](season-review/src/modeling.py).
 
-See [COLAB_SETUP.md](COLAB_SETUP.md) for detailed GPU selection, verification,
-usage monitoring, and runtime shutdown instructions.
+## Run the dashboard
 
-You can also open the notebook from GitHub in the Colab website after the
-repository is pushed:
+From the repository root, use a Python virtual environment and the season review dependencies.
 
-```text
-https://colab.research.google.com/github/EnmaSantos/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb
-```
-
-## What The Model Does
-
-- Downloads 2026 session data with FastF1.
-- Uses FP1, FP2, and FP3 when available.
-- Gives more weight to FP2 for race pace and FP3 for qualifying pace.
-- Builds rolling driver and constructor form without using future results.
-- Trains separate random-forest models for qualifying and race position.
-- Runs Monte Carlo simulations for win, podium, and top-10 probabilities.
-- Uses actual qualifying order for the race model as soon as it is available.
-- Exports predictions to `outputs/`.
-
-This is a baseline forecasting model, not a betting model. Practice programs,
-fuel loads, tyre choices, weather, penalties, and reliability introduce large
-uncertainty.
-
-## Local Setup
-
-Colab installs dependencies in the notebook. For local execution:
-
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r season-review/requirements.txt
+python -m streamlit run season-review/app.py
 ```
 
-## GitHub
+On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`. The [season guide](season-review/README.md) documents the FastF1 inputs, DuckDB queries, ranking checks and report generation. To rebuild the analysis, run `python -m src.cli all` inside `season-review/`.
 
-The local repository uses `main`. After GitHub CLI authentication:
+## Single-weekend forecast
 
-```powershell
-gh auth login --web
-gh repo create f1-race-predictions --private --source . --remote origin --push
-```
+[Open the Barcelona notebook in Colab](https://colab.research.google.com/github/EnmaSantos/f1-race-predictions/blob/main/f1_weekend_predictions.ipynb) · [View the notebook on GitHub](f1_weekend_predictions.ipynb) · [Colab setup](COLAB_SETUP.md)
+
+The separate Barcelona-Catalunya notebook uses practice pace and rolling form to forecast qualifying and race positions. Random forests estimate positions, then Monte Carlo simulations produce win, podium and top-10 probabilities. Qualifying order becomes an input once available. Fuel loads, penalties, weather and reliability can all shift the outcome.
+
+Run the notebook from top to bottom in Colab, or install the root `requirements.txt` in a local notebook environment. Download generated files from `outputs/` before ending a remote runtime.
